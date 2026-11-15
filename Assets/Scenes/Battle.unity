@@ -698,6 +698,11 @@ MonoBehaviour:
   playerUnitStats: {fileID: 11400000, guid: 004a6590b7074094ebfa752eacc2b8c5, type: 2}
   enemyUnitStats: {fileID: 11400000, guid: 5fd48ef6aae3f4940b5e043ba8039bff, type: 2}
   enemySpawnInterval: 4
+  deck:
+  - {fileID: 11400000, guid: 004a6590b7074094ebfa752eacc2b8c5, type: 2}
+  - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b801, type: 2}
+  - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b802, type: 2}
+  - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b803, type: 2}
 --- !u!4 &1469231022
 Transform:
   m_ObjectHideFlags: 0

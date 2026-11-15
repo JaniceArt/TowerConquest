@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b443f50b671076f45956a32302814781, type: 3}
   m_Name: Player
   m_EditorClassIdentifier: Assembly-CSharp::UnitStats
-  unitName: 
+  unitName: Sir Tom
   unitType: 0
   attackTarget: 0
   maxHp: 100
@@ -20,6 +20,6 @@ MonoBehaviour:
   moveSpeed: 3
   attackRangeDoc: 1
   attackCooldown: 1
-  manaCost: 0
+  manaCost: 3
   placeholderColor: {r: 0.076618, g: 0.30671147, b: 0.79622644, a: 1}
   placeholderSize: {x: 1, y: 1}
