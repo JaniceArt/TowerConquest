@@ -18,7 +18,7 @@ MonoBehaviour:
   maxHp: 100
   damage: 20
   moveSpeed: 3
-  attackRangeDoc: 1
+  attackRangeDoc: 0.2
   attackCooldown: 1
   manaCost: 3
   placeholderColor: {r: 0.076618, g: 0.30671147, b: 0.79622644, a: 1}

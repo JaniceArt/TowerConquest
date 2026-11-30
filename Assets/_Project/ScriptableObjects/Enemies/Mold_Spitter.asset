@@ -10,16 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b443f50b671076f45956a32302814781, type: 3}
-  m_Name: Card_Chips
+  m_Name: Mold_Spitter
   m_EditorClassIdentifier: Assembly-CSharp::UnitStats
-  unitName: Chips
-  unitType: 0
-  attackTarget: 0
-  maxHp: 40
-  damage: 15
-  moveSpeed: 3.5
-  attackRangeDoc: 0.8
-  attackCooldown: 1.1
-  manaCost: 1
-  placeholderColor: {r: 1, g: 0.82, b: 0.2, a: 1}
-  placeholderSize: {x: 0.6, y: 0.6}
+  unitName: Mold Spitter
+  unitType: 1
+  attackTarget: 2
+  maxHp: 80
+  damage: 22
+  moveSpeed: 2.4
+  attackRangeDoc: 6
+  attackCooldown: 1
+  manaCost: 4
+  placeholderColor: {r: 0.58, g: 0.34, b: 0.72, a: 1}
+  placeholderSize: {x: 1, y: 1.1}
+  animatorController: {fileID: 0}
+  cardIcon: {fileID: 0}

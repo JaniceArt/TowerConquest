@@ -60,14 +60,4 @@ public class EnergySystem : MonoBehaviour
         }
         return false;
     }
-
-    void OnGUI()
-    {
-        GUIStyle style = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 18,
-            fontStyle = FontStyle.Bold
-        };
-        GUI.Label(new Rect(20, 20, 250, 40), $"Energy: {currentEnergy:F1} / {maxEnergy:F0}", style);
-    }
 }

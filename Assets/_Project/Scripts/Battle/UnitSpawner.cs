@@ -19,6 +19,8 @@ public class UnitSpawner : MonoBehaviour
     public IReadOnlyList<UnitStats> Hand => hand;
     public UnitStats NextCard => drawQueue.Count > 0 ? drawQueue.Peek() : null;
 
+    public event Action OnHandChanged;
+
     float enemyTimer;
 
     void Awake()
@@ -47,6 +49,8 @@ public class UnitSpawner : MonoBehaviour
 
         foreach (UnitStats s in pool)
             drawQueue.Enqueue(s);
+
+        OnHandChanged?.Invoke();
     }
 
     void Update()
@@ -55,13 +59,6 @@ public class UnitSpawner : MonoBehaviour
             return;
 
         HandleInput();
-
-        enemyTimer += Time.deltaTime;
-        if (enemyTimer >= enemySpawnInterval)
-        {
-            enemyTimer = 0f;
-            Spawn(TeamSide.Right, enemyUnitStats);
-        }
     }
 
     void HandleInput()
@@ -95,6 +92,8 @@ public class UnitSpawner : MonoBehaviour
             drawQueue.Enqueue(card);
             hand[slotIndex] = next;
         }
+
+        OnHandChanged?.Invoke();
     }
 
     public void Spawn(TeamSide team, UnitStats stats)
@@ -109,47 +108,5 @@ public class UnitSpawner : MonoBehaviour
         GameObject go = Instantiate(unitPrefab, new Vector3(x, 0f, 0f), Quaternion.identity);
         Unit unit = go.GetComponent<Unit>();
         unit.Init(stats, team);
-    }
-
-    void OnGUI()
-    {
-        if (BattleTimer.Instance != null && BattleTimer.Instance.IsGameOver)
-            return;
-
-        float currentEnergy = EnergySystem.Instance != null ? EnergySystem.Instance.CurrentEnergy : 0f;
-        float cardWidth = 140f;
-        float cardHeight = 65f;
-        float startX = (Screen.width - (3 * cardWidth + 20f + 110f)) * 0.5f;
-        float startY = Screen.height - cardHeight - 20f;
-
-        for (int i = 0; i < hand.Count; i++)
-        {
-            UnitStats card = hand[i];
-            if (card == null) continue;
-
-            float cost = card.manaCost > 0 ? card.manaCost : 3f;
-            bool canAfford = currentEnergy >= cost;
-
-            Rect rect = new Rect(startX + i * (cardWidth + 10f), startY, cardWidth, cardHeight);
-
-            Color prevColor = GUI.color;
-            GUI.color = canAfford ? Color.white : new Color(0.6f, 0.6f, 0.6f, 0.8f);
-
-            string title = string.IsNullOrEmpty(card.unitName) ? card.name : card.unitName;
-            string label = $"[{i + 1}] {title}\nCost: {cost:F0} | HP: {card.maxHp:F0}";
-
-            if (GUI.Button(rect, label))
-                PlayCard(i);
-
-            GUI.color = prevColor;
-        }
-
-        if (NextCard != null)
-        {
-            Rect nextRect = new Rect(startX + 3 * (cardWidth + 10f) + 10f, startY + 10f, 95f, cardHeight - 10f);
-            string nextTitle = string.IsNullOrEmpty(NextCard.unitName) ? NextCard.name : NextCard.unitName;
-            float nextCost = NextCard.manaCost > 0 ? NextCard.manaCost : 3f;
-            GUI.Box(nextRect, $"NEXT\n{nextTitle}\n({nextCost:F0})");
-        }
     }
 }

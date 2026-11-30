@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
@@ -11,9 +10,11 @@ public class Unit : MonoBehaviour, IDamageable
 
     float currentHp;
     SpriteRenderer sr;
+    Animator anim;
     State state = State.Moving;
     IDamageable target;
     float attackTimer;
+    bool isDying;
 
     public TeamSide Team => team;
     public Vector3 Position => transform.position;
@@ -28,6 +29,7 @@ public class Unit : MonoBehaviour, IDamageable
     void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
+        anim = GetComponent<Animator>();
     }
 
     public void Init(UnitStats unitStats, TeamSide unitTeam)
@@ -36,10 +38,26 @@ public class Unit : MonoBehaviour, IDamageable
         team = unitTeam;
         currentHp = stats.maxHp;
 
-        sr.color = stats.placeholderColor;
-        float sx = stats.placeholderSize.x;
-        float sy = stats.placeholderSize.y;
-        transform.localScale = new Vector3(team == TeamSide.Right ? -sx : sx, sy, 1f);
+        float groundY = -2f;
+        if (stats.animatorController != null)
+        {
+            if (anim == null) anim = gameObject.AddComponent<Animator>();
+            anim.runtimeAnimatorController = stats.animatorController;
+            anim.enabled = true;
+            anim.Play("Walk");
+            sr.color = Color.white;
+            transform.localScale = new Vector3(team == TeamSide.Right ? -1f : 1f, 1f, 1f);
+            transform.position = new Vector3(transform.position.x, groundY, 0f);
+        }
+        else
+        {
+            if (anim != null) anim.enabled = false;
+            sr.color = stats.placeholderColor;
+            float sx = stats.placeholderSize.x;
+            float sy = stats.placeholderSize.y;
+            transform.localScale = new Vector3(team == TeamSide.Right ? -sx : sx, sy, 1f);
+            transform.position = new Vector3(transform.position.x, groundY + sy * 0.5f, 0f);
+        }
 
         gameObject.layer = LayerMask.NameToLayer(team == TeamSide.Left ? "TeamLeft" : "TeamRight");
 
@@ -48,6 +66,8 @@ public class Unit : MonoBehaviour, IDamageable
 
     void Update()
     {
+        if (isDying) return;
+
         switch (state)
         {
             case State.Moving:
@@ -94,7 +114,8 @@ public class Unit : MonoBehaviour, IDamageable
     bool InAttackRange(IDamageable t)
     {
         if (!IsTargetValid(t)) return false;
-        float dist = Mathf.Abs(transform.position.x - t.Position.x) - (Radius + t.Radius);
+        float towerPadding = t is Tower ? 0.3f : 0f;
+        float dist = Mathf.Abs(transform.position.x - t.Position.x) - (Radius + t.Radius + towerPadding);
         return dist <= AttackRange;
     }
 
@@ -104,10 +125,13 @@ public class Unit : MonoBehaviour, IDamageable
         state = next;
         if (state == State.Attacking)
             attackTimer = AttackCooldown;
+        if (anim != null && anim.enabled)
+            anim.Play(state == State.Attacking ? "Fight" : "Walk");
     }
 
     public void TakeDamage(float amount)
     {
+        if (isDying) return;
         currentHp = Mathf.Max(0f, currentHp - amount);
         GameEvents.TriggerUnitDamageTaken(this, currentHp, stats.maxHp);
         StartCoroutine(DamageFlash());
@@ -121,14 +145,23 @@ public class Unit : MonoBehaviour, IDamageable
             sr.color = Color.red;
             yield return new WaitForSeconds(0.1f);
             if (sr != null && stats != null)
-                sr.color = stats.placeholderColor;
+                sr.color = stats.animatorController != null ? Color.white : stats.placeholderColor;
         }
     }
 
     void Die()
     {
+        if (isDying) return;
+        isDying = true;
         GameEvents.TriggerUnitDied(this);
-        Destroy(gameObject);
+        if (anim != null && anim.enabled && anim.runtimeAnimatorController != null)
+        {
+            anim.Play("Die");
+            Destroy(gameObject, 1f);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 }
-

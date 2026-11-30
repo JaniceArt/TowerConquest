@@ -10,16 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b443f50b671076f45956a32302814781, type: 3}
-  m_Name: Card_Valentino
+  m_Name: Mold_Spores
   m_EditorClassIdentifier: Assembly-CSharp::UnitStats
-  unitName: El Valentino
-  unitType: 3
+  unitName: Mold Spores
+  unitType: 0
   attackTarget: 0
-  maxHp: 350
-  damage: 30
-  moveSpeed: 1.8
-  attackRangeDoc: 1.2
-  attackCooldown: 1.5
-  manaCost: 5
-  placeholderColor: {r: 0.45, g: 0.25, b: 0.12, a: 1}
-  placeholderSize: {x: 1.4, y: 1.4}
+  maxHp: 45
+  damage: 14
+  moveSpeed: 3.5
+  attackRangeDoc: 0.2
+  attackCooldown: 1.1
+  manaCost: 2
+  placeholderColor: {r: 0.65, g: 0.78, b: 0.42, a: 1}
+  placeholderSize: {x: 0.7, y: 0.7}
+  animatorController: {fileID: 0}
+  cardIcon: {fileID: 0}

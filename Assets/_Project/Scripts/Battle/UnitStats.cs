@@ -16,4 +16,6 @@ public class UnitStats : ScriptableObject
 
     public Color placeholderColor = Color.white;
     public Vector2 placeholderSize = Vector2.one;
+    public RuntimeAnimatorController animatorController;
+    public Sprite cardIcon;
 }

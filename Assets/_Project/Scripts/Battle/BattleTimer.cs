@@ -34,6 +34,9 @@ public class BattleTimer : MonoBehaviour
     public bool IsGameOver => isGameOver;
     public float RemainingTime => remainingTime;
     public bool IsSuddenDeath => isSuddenDeath;
+    public int LeftCrowns => rightTowersDestroyed;
+    public int RightCrowns => leftTowersDestroyed;
+    public string ResultMessage => resultMessage;
 
     void Awake()
     {
@@ -119,37 +122,5 @@ public class BattleTimer : MonoBehaviour
     {
         isGameOver = true;
         resultMessage = result;
-    }
-
-    void OnGUI()
-    {
-        int minutes = Mathf.FloorToInt(Mathf.Max(0f, remainingTime) / 60f);
-        int seconds = Mathf.FloorToInt(Mathf.Max(0f, remainingTime) % 60f);
-
-        GUIStyle timerStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 20,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-
-        float screenMid = Screen.width * 0.5f;
-        string timerText = isSuddenDeath
-            ? $"SUDDEN DEATH: {minutes:00}:{seconds:00}"
-            : (remainingTime <= 60f ? $"2X ENERGY: {minutes:00}:{seconds:00}" : $"{minutes:00}:{seconds:00}");
-
-        GUI.Label(new Rect(screenMid - 150, 15, 300, 35), timerText, timerStyle);
-
-        if (isGameOver)
-        {
-            GUIStyle resultStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 42,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-
-            GUI.Label(new Rect(screenMid - 200, Screen.height * 0.4f, 400, 80), resultMessage, resultStyle);
-        }
     }
 }
