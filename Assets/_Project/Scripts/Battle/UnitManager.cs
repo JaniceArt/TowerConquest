@@ -61,6 +61,11 @@ public class UnitManager : MonoBehaviour
         else rightTowers.Remove(t);
     }
 
+    public List<Unit> GetUnits(TeamSide team)
+    {
+        return team == TeamSide.Left ? leftUnits : rightUnits;
+    }
+
     public IDamageable FindNearestTarget(Unit self)
     {
         bool isLeft = self.team == TeamSide.Left;
@@ -85,9 +90,6 @@ public class UnitManager : MonoBehaviour
             }
         }
 
-        if (nearestEnemy != null)
-            return nearestEnemy;
-
         Tower nearestTower = null;
         float minTowerDist = float.MaxValue;
 
@@ -106,6 +108,35 @@ public class UnitManager : MonoBehaviour
             }
         }
 
-        return nearestTower;
+        if (nearestEnemy == null)
+            return nearestTower;
+
+        if (nearestTower == null)
+            return nearestEnemy;
+
+        float unitGap = minUnitDist - (self.Radius + nearestEnemy.Radius);
+        float towerGap = minTowerDist - (self.Radius + nearestTower.Radius);
+
+        return towerGap < unitGap ? nearestTower : nearestEnemy;
+    }
+
+    public Unit FindNearestEnemyUnit(TeamSide myTeam, Vector3 myPos, float maxRange)
+    {
+        List<Unit> enemies = myTeam == TeamSide.Left ? rightUnits : leftUnits;
+        Unit nearest = null;
+        float minDist = float.MaxValue;
+
+        foreach (Unit e in enemies)
+        {
+            if (e == null || !e.IsAlive) continue;
+            float d = Mathf.Abs(myPos.x - e.transform.position.x);
+            if (d <= maxRange && d < minDist)
+            {
+                minDist = d;
+                nearest = e;
+            }
+        }
+
+        return nearest;
     }
 }
