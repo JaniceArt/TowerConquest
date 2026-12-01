@@ -28,7 +28,10 @@
   const ghostEl = $('#dragGhost'), bannerEl = $('#banner'), stageEl = $('#stage');
 
   let W = 0, H = 0, DPR = 1, scale = 1, groundY = 0, bandH = 20, MW = 0, MH = 0;
-  let S = null, drag = null, paused = false, speed = 1, debug = true, chapterId = 2, matchCardLv = 11;
+  let S = null, drag = null, paused = false, speed = 1, debug = true, matchCardLv = 11;
+  let availableLevels = typeof getAllLevels === 'function' ? getAllLevels() : [];
+  let selectedLevelId = availableLevels[0] ? availableLevels[0].levelId : 'CH1_01';
+  let activeLevelData = availableLevels[0] || null;
   let selectedDeck = DEFAULT_DECK.slice();
   let handKey = '';
 
@@ -51,44 +54,87 @@
   // =========================================================
   //  STATE
   // =========================================================
-  function makeTower(team, kind, x, hpMult = 1) {
+  function makeTower(team, kind, x, lv, hpMult = 1, forceAwake = false) {
     const b = kind === 'main' ? C.MAIN : C.SPICE;
-    const hp = Math.round(scaleStat(b.hp, matchCardLv) * hpMult);
-    const dmg = scaleStat(b.dmg, matchCardLv);
+    const hp = Math.round(scaleStat(b.hp, lv) * hpMult);
+    const dmg = scaleStat(b.dmg, lv);
     return {
       team, kind, x, size: b.size, range: b.range,
       hp, maxHp: hp, dmg, rate: b.rate, height: b.height,
-      cd: 0, awake: kind === 'spice', alive: true, hitFlash: 0,
+      cd: 0, awake: kind === 'spice' || forceAwake, alive: true, hitFlash: 0,
     };
   }
   function makeDeck(list) {
-    const q = shuffle(list.slice(0, C.DECK_SIZE));
+    const clean = (list || []).filter((id) => !!CARDS[id]).slice(0, C.DECK_SIZE);
+    const q = clean.length <= C.HAND_SIZE ? clean.slice() : shuffle(clean);
     return { hand: q.slice(0, C.HAND_SIZE), queue: q.slice(C.HAND_SIZE) };
   }
 
-  function newGame(chId) {
-    chapterId = chId;
-    const ch = CHAPTERS[chId];
+  function resolveLevelData(levelInput) {
+    if (levelInput && typeof levelInput === 'object') return cloneLevel(levelInput);
+    availableLevels = typeof getAllLevels === 'function' ? getAllLevels() : [];
+    const found = availableLevels.find((x) => x.levelId === levelInput) || availableLevels[0];
+    return cloneLevel(found);
+  }
+
+  function newGame(levelInput) {
+    const lv = resolveLevelData(levelInput || selectedLevelId);
+    activeLevelData = lv;
+    selectedLevelId = lv.levelId;
+    const botCfg = lv.botAI || { enabled: true, deck: MOLD_DECK, cardLevel: 11, energyRegenMult: 1, thinkInterval: 1.0, pushThreshold: 8, clusterSpellMin: 3 };
+    const botDeckList = (botCfg.deck && botCfg.deck.length >= 1) ? botCfg.deck : MOLD_DECK;
+    const playerDeckList = (Array.isArray(lv.playerDeck) && lv.playerDeck.length >= 1) ? lv.playerDeck : selectedDeck;
+    const timedQueue = typeof expandTimedSpawns === 'function' ? expandTimedSpawns(lv) : [];
+    const condWaves = (lv.waves || []).filter((w) => w.triggerType !== 'Time').map((w) => Object.assign({}, w, { fired: false }));
+
     S = {
-      bot: ch, chapterId: chId, time: C.MATCH_SEC, sudden: false, over: false, doubleAnnounced: false,
+      level: lv,
+      bot: {
+        enabled: !!botCfg.enabled,
+        cardLevel: botCfg.cardLevel || lv.towers.enemyLevel || 11,
+        energyRegenMult: botCfg.energyRegenMult || 1.0,
+        think: botCfg.thinkInterval || 1.0,
+        push: botCfg.pushThreshold || 8,
+        clusterMin: botCfg.clusterSpellMin || 3,
+      },
+      time: lv.matchDuration || C.MATCH_SEC,
+      suddenDur: lv.suddenDeathDuration || C.SUDDEN_SEC,
+      doubleAt: lv.doubleEnergyAt != null ? lv.doubleEnergyAt : C.DOUBLE_LAST_SEC,
+      sudden: false, over: false, doubleAnnounced: false,
       units: [], projectiles: [], effects: [], floats: [], spells: [], towers: [],
+      timedQueue, timedIdx: 0, condWaves, pendingSpawns: [], lastWaveLog: '',
       crowns: [0, 0], energy: [C.ENERGY_START, C.ENERGY_START],
-      decks: [makeDeck(selectedDeck), makeDeck(MOLD_DECK)],
+      decks: [makeDeck(playerDeckList), makeDeck(botDeckList)],
       camX: 2200 - C.VIEW_W / 2, camTarget: null, camHold: 0, botTimer: 1.8,
       stats: [{ played: 0, dmg: 0 }, { played: 0, dmg: 0 }], nextId: 1, elapsed: 0,
     };
-    for (let t = 0; t < 2; t++) {
-      const mx = C.MAIN_X[t];
-      const mult = t === 1 ? (ch.towerHp || 1) : 1;
-      S.towers.push(makeTower(t, 'main', mx, mult), makeTower(t, 'spice', mx + dirOf(t) * C.SPICE_OFFSET, mult));
-    }
+
+    // Công trình Phe Đồ Ăn (Team 0)
+    S.towers.push(
+      makeTower(0, 'main', C.MAIN_X[0], matchCardLv, 1, false),
+      makeTower(0, 'spice', C.MAIN_X[0] + C.SPICE_OFFSET, matchCardLv, 1, true),
+    );
+    // Công trình Đế chế Nấm Mốc (Team 1 – theo cấu hình LevelData)
+    const eLv = (lv.towers && lv.towers.enemyLevel) || 11;
+    const sMult = (lv.towers && lv.towers.stepTowerHpMult) || 1;
+    const mMult = (lv.towers && lv.towers.mainTowerHpMult) || 1;
+    const mAwake = !!(lv.towers && lv.towers.mainStartAwake);
+    S.towers.push(
+      makeTower(1, 'main', C.MAIN_X[1], eLv, mMult, mAwake),
+      makeTower(1, 'spice', C.MAIN_X[1] - C.SPICE_OFFSET, eLv, sMult, true),
+    );
+
     handKey = '';
     drag = null; paused = false; stageEl.classList.remove('paused');
-    $('#botLevel').textContent = ch.short;
+    $('#botLevel').textContent = lv.levelId;
+    const edHud = $('#btnEditorHud');
+    if (edHud) edHud.href = `level-editor.html?level=${encodeURIComponent(lv.levelId)}`;
+    const edRes = $('#btnBackEditor');
+    if (edRes) edRes.href = `level-editor.html?level=${encodeURIComponent(lv.levelId)}`;
     $('#menu').classList.add('hidden');
     $('#result').classList.add('hidden');
     resize();
-    banner(`⚔️ ${ch.label}`);
+    banner(`⚔️ ${lv.name}`);
   }
 
   // =========================================================
@@ -113,9 +159,51 @@
   //  CARDS / DEPLOY (GDD 2.2, 2.4)
   // =========================================================
   function cycleHand(deck, handIdx) {
+    if (!deck.queue.length) return; // Bộ bài cố định <= 3 lá (VD: Level 1) giữ nguyên trên tay
     const used = deck.hand[handIdx];
     deck.hand[handIdx] = deck.queue.shift();
     deck.queue.push(used);
+  }
+
+  // Spawn trực tiếp cho Scripted Waves (không tiêu năng lượng Bot, đúng level wave)
+  function spawnWaveUnit(team, unitId, unitLevel, tag) {
+    const baseCard = CARDS[unitId];
+    if (!baseCard) return false;
+    const card = getCardAtLevel(baseCard, unitLevel);
+    if (card.type === 'spell') {
+      // Phép từ wave tự nhắm vào đám đông lính người chơi (hoặc trụ gần nhất)
+      const enemies = S.units.filter((u) => u.team !== team && u.hp > 0 && u.drop <= 0);
+      let targetX = C.MAIN_X[1 - team] + dirOf(1 - team) * C.SPICE_OFFSET;
+      if (enemies.length) {
+        let best = enemies[0], bestScore = -1;
+        for (const e of enemies) {
+          const score = enemies.filter((o) => Math.abs(o.x - e.x) <= card.radius).length;
+          if (score > bestScore) { bestScore = score; best = e; }
+        }
+        targetX = best.x;
+      }
+      S.spells.push({ team, card, x: targetX, t: card.delay, total: card.delay });
+      S.stats[team].played++;
+      if (tag) S.lastWaveLog = tag;
+      addFloat(targetX, 260, `🌊 ${card.name}`, '#ffd36e', 16);
+      return true;
+    }
+    const d = dirOf(team);
+    const gateX = spawnXOf(team);
+    const count = card.count || 1;
+    for (let k = 0; k < count; k++) {
+      const targetX = gateX - d * k * C.MULTI_SPACING;
+      S.units.push({
+        id: S.nextId++, team, card,
+        x: targetX, spawnFromX: C.MAIN_X[team], spawnToX: targetX,
+        hp: card.hp, maxHp: card.hp, cd: 0.25 + k * 0.06,
+        drop: C.DROP_TIME + k * 0.08, dropTotal: C.DROP_TIME + k * 0.08,
+        target: null, lunge: 0, hitFlash: 0, moving: false,
+      });
+    }
+    S.stats[team].played++;
+    if (tag) S.lastWaveLog = tag;
+    return true;
   }
 
   // Thẻ nhân vật: xuất phát từ Cổng Nhà chính
@@ -123,7 +211,8 @@
     const deck = S.decks[team];
     const baseCard = CARDS[deck.hand[handIdx]];
     if (!baseCard || baseCard.type !== 'troop' || S.energy[team] < baseCard.cost) return false;
-    const card = getCardAtLevel(baseCard, matchCardLv);
+    const lv = team === 0 ? matchCardLv : (S.bot.cardLevel || 11);
+    const card = getCardAtLevel(baseCard, lv);
     S.energy[team] -= card.cost;
     const d = dirOf(team);
     const gateX = spawnXOf(team);
@@ -149,7 +238,8 @@
     const deck = S.decks[team];
     const baseCard = CARDS[deck.hand[handIdx]];
     if (!baseCard || baseCard.type !== 'spell' || S.energy[team] < baseCard.cost || !canCastSpell(cell)) return false;
-    const card = getCardAtLevel(baseCard, matchCardLv);
+    const lv = team === 0 ? matchCardLv : (S.bot.cardLevel || 11);
+    const card = getCardAtLevel(baseCard, lv);
     S.energy[team] -= card.cost;
     const x = cellCenter(cell);
     S.spells.push({ team, card, x, t: card.delay, total: card.delay });
@@ -333,9 +423,65 @@
   }
 
   // =========================================================
+  //  PvE LEVEL WAVE RUNNER (Scripted Time + HP/Tower Triggers)
+  // =========================================================
+  function enqueueCondWave(w, labelText) {
+    const count = Math.max(1, w.count || 1);
+    const interval = Math.max(0.2, w.spawnInterval || 1.0);
+    for (let k = 0; k < count; k++) {
+      S.pendingSpawns.push({
+        delay: k * interval,
+        unitId: w.unitId,
+        unitLevel: w.unitLevel || 11,
+        tag: `${w.id}: ${CARDS[w.unitId].name} (${labelText})`,
+      });
+    }
+    addFloat(C.MAIN_X[1] - 250, 320, `⚠️ ${labelText}!`, '#ffd36e', 16);
+  }
+
+  function updateLevelWaves(dt) {
+    // 1) Timed waves
+    while (S.timedIdx < S.timedQueue.length && S.elapsed >= S.timedQueue[S.timedIdx].time) {
+      const ev = S.timedQueue[S.timedIdx++];
+      spawnWaveUnit(1, ev.unitId, ev.unitLevel, `${ev.waveId}@${Math.round(ev.time)}s`);
+    }
+
+    // 2) Conditional HP & Tower Destruction triggers
+    const enemyStep = tower(1, 'spice');
+    const enemyMain = tower(1, 'main');
+    const stepPct = enemyStep && enemyStep.maxHp > 0 ? (enemyStep.hp / enemyStep.maxHp) * 100 : 0;
+    const mainPct = enemyMain && enemyMain.maxHp > 0 ? (enemyMain.hp / enemyMain.maxHp) * 100 : 0;
+
+    for (const w of S.condWaves) {
+      if (w.fired) continue;
+      if (w.triggerType === 'StepTowerHpBelow' && enemyStep && enemyStep.alive && stepPct <= w.triggerValue) {
+        w.fired = true;
+        enqueueCondWave(w, `Trụ < ${w.triggerValue}% HP`);
+      } else if (w.triggerType === 'OnStepTowerDestroyed' && enemyStep && !enemyStep.alive) {
+        w.fired = true;
+        enqueueCondWave(w, 'Mất Trụ bậc thềm');
+      } else if (w.triggerType === 'MainTowerHpBelow' && enemyMain && enemyMain.alive && mainPct <= w.triggerValue) {
+        w.fired = true;
+        enqueueCondWave(w, `Nhà chính < ${w.triggerValue}% HP`);
+      }
+    }
+
+    // 3) Process delayed sub-spawns from conditional triggers
+    for (const ps of S.pendingSpawns) {
+      ps.delay -= dt;
+      if (ps.delay <= 0) {
+        ps.done = true;
+        spawnWaveUnit(1, ps.unitId, ps.unitLevel, ps.tag);
+      }
+    }
+    S.pendingSpawns = S.pendingSpawns.filter((p) => !p.done);
+  }
+
+  // =========================================================
   //  BOT AI KỊCH BẢN – ĐẾ CHẾ NẤM MỐC (GDD 2.7)
   // =========================================================
   function updateBot(dt) {
+    if (!S.bot.enabled) return;
     S.botTimer -= dt;
     if (S.botTimer > 0) return;
     S.botTimer = S.bot.think * (0.8 + Math.random() * 0.4);
@@ -357,9 +503,9 @@
       }
       // 2) Xuất quân từ cổng Ổ Mốc để khắc chế
       const front = threats[0];
-      const prefs = front.card.flying ? ['spitter', 'flies']
-        : front.card.buildingsOnly ? ['slime', 'spores', 'flies', 'spitter']
-        : ['slime', 'spitter', 'spores', 'flies', 'brute'];
+      const prefs = front.card.flying ? ['spitter', 'flies', 'green_shroom']
+        : front.card.buildingsOnly ? ['green_shroom', 'slime', 'spores', 'flies', 'spitter']
+        : ['green_shroom', 'slime', 'spitter', 'spores', 'flies', 'brute'];
       for (const id of prefs) {
         const i = can(id);
         if (i >= 0 && deployTroop(B, i)) return;
@@ -369,14 +515,14 @@
     // 3) Hỗ trợ đợt đẩy đang có
     const mine = S.units.filter((u) => u.team === B && u.hp > 0);
     if (mine.length && S.energy[B] >= 6) {
-      for (const id of ['spitter', 'flies', 'spores', 'slime']) {
+      for (const id of ['spitter', 'flies', 'green_shroom', 'spores', 'slime']) {
         const i = can(id);
         if (i >= 0 && deployTroop(B, i)) return;
       }
     }
     // 4) Chủ động đẩy quân khi đủ ngưỡng năng lượng
     if (S.energy[B] >= S.bot.push) {
-      for (const id of ['brute', 'slime', 'spitter', 'flies', 'spores']) {
+      for (const id of ['brute', 'slime', 'green_shroom', 'spitter', 'flies', 'spores']) {
         const i = can(id);
         if (i >= 0 && deployTroop(B, i)) return;
       }
@@ -407,7 +553,7 @@
   // =========================================================
   //  MAIN UPDATE / TIMER (GDD 2.5)
   // =========================================================
-  const isDouble = () => S.sudden || S.time <= C.DOUBLE_LAST_SEC;
+  const isDouble = () => S.sudden || S.time <= (S.doubleAt != null ? S.doubleAt : C.DOUBLE_LAST_SEC);
 
   function update(dt) {
     S.elapsed += dt;
@@ -416,14 +562,17 @@
     if (S.time <= 0) {
       if (!S.sudden) {
         if (S.crowns[0] !== S.crowns[1]) return endGame(S.crowns[0] > S.crowns[1] ? 0 : 1, 'Hết giờ – thắng theo số công trình phá được');
-        S.sudden = true; S.time = C.SUDDEN_SEC;
+        S.sudden = true; S.time = S.suddenDur || C.SUDDEN_SEC;
         banner('⚡ SUDDEN DEATH!', 'red');
       } else {
         return endGame(-1, 'Hết Sudden Death – giữ nguyên tỉ số');
       }
     }
     const mult = isDouble() ? 2 : 1;
-    for (let t = 0; t < 2; t++) S.energy[t] = Math.min(C.ENERGY_MAX, S.energy[t] + (dt * mult) / C.ENERGY_REGEN_SEC);
+    S.energy[0] = Math.min(C.ENERGY_MAX, S.energy[0] + (dt * mult) / C.ENERGY_REGEN_SEC);
+    if (S.bot.enabled) {
+      S.energy[1] = Math.min(C.ENERGY_MAX, S.energy[1] + (dt * mult * (S.bot.energyRegenMult || 1)) / C.ENERGY_REGEN_SEC);
+    }
 
     updateUnits(dt);
     updateTowers(dt);
@@ -431,6 +580,7 @@
     updateSpells(dt);
     S.units = S.units.filter((u) => u.hp > 0);
     if (S.over) return;
+    updateLevelWaves(dt);
     updateBot(dt);
     updateCamera(dt);
 
@@ -945,12 +1095,15 @@
 
   function updateHUD() {
     const deck = S.decks[0];
-    const key = deck.hand.join(',') + '|' + deck.queue[0] + '|' + (drag ? drag.handIdx : -1);
+    const nextId = deck.queue[0] || '';
+    const key = deck.hand.join(',') + '|' + nextId + '|' + (drag ? drag.handIdx : -1);
     if (key !== handKey) {
       handKey = key;
       handEl.innerHTML = deck.hand.map((id, i) => cardHTML(CARDS[id], i, drag && drag.handIdx === i)).join('');
-      const n = CARDS[deck.queue[0]];
-      nextEl.innerHTML = `<div class="card mini ${n.type === 'spell' ? 'spell' : ''}"><div class="cost">${n.cost}</div><div class="emoji">${n.emoji}</div></div>`;
+      const n = nextId ? CARDS[nextId] : null;
+      nextEl.innerHTML = n
+        ? `<div class="card mini ${n.type === 'spell' ? 'spell' : ''}"><div class="cost">${n.cost}</div><div class="emoji">${n.emoji}</div></div>`
+        : `<div class="card mini" style="opacity:.45;display:grid;place-items:center;font-size:10px;color:#b9a9c9;">Cố định</div>`;
     }
     handEl.querySelectorAll('.card').forEach((el) => {
       const c = CARDS[deck.hand[+el.dataset.idx]];
@@ -982,31 +1135,42 @@
     ph.className = S.sudden ? 'sudden' : isDouble() ? 'double' : '';
     $('#crownP').innerHTML = crownHTML(S.crowns[0]);
     $('#crownB').innerHTML = crownHTML(S.crowns[1]);
-    $('#botEnergy').textContent = debug ? `💧${S.energy[1].toFixed(1)}` : '';
+    $('#botEnergy').textContent = debug
+      ? (S.bot.enabled ? `💧${S.energy[1].toFixed(1)}` : (S.lastWaveLog ? `🌊${S.lastWaveLog}` : '🌊Wave'))
+      : '';
+  }
+
+  function getLockedDeckForSelectedLevel() {
+    const cur = availableLevels.find((x) => x.levelId === selectedLevelId);
+    return (cur && Array.isArray(cur.playerDeck) && cur.playerDeck.length >= 1) ? cur.playerDeck : null;
   }
 
   function renderDeckBuilder() {
+    const locked = getLockedDeckForSelectedLevel();
+    const activeList = locked || selectedDeck;
     const grid = $('#deckGrid');
     grid.innerHTML = FOOD_COLLECTION.map((id) => {
       const c = CARDS[id];
-      const picked = selectedDeck.includes(id);
-      return `<div class="deck-item ${picked ? 'picked' : ''}" data-id="${id}" title="${c.desc}">
+      const picked = activeList.includes(id);
+      const dimStyle = locked && !picked ? 'opacity:.35;pointer-events:none;' : locked ? 'pointer-events:none;' : '';
+      return `<div class="deck-item ${picked ? 'picked' : ''}" data-id="${id}" style="${dimStyle}" title="${c.desc}">
         <span class="d-cost">${c.cost}💧</span>
-        <span class="d-check">${picked ? '✓' : ''}</span>
+        <span class="d-check">${picked ? (locked ? '🔒' : '✓') : ''}</span>
         <div class="d-emoji">${c.emoji}</div>
         <div class="d-name">${c.name}</div>
         <div class="d-role">${cardTag(c)}</div>
       </div>`;
     }).join('');
-    $('#deckCount').textContent = selectedDeck.length;
-    const avg = selectedDeck.length
-      ? (selectedDeck.reduce((s, id) => s + CARDS[id].cost, 0) / selectedDeck.length).toFixed(1)
+    $('#deckCount').textContent = locked ? `${locked.length} (Khóa màn)` : selectedDeck.length;
+    const avg = activeList.length
+      ? (activeList.reduce((s, id) => s + CARDS[id].cost, 0) / activeList.length).toFixed(1)
       : '0.0';
     $('#avgCost').textContent = `💧 TB: ${avg}`;
-    $('#btnStart').disabled = selectedDeck.length !== C.DECK_SIZE;
+    $('#btnStart').disabled = !locked && selectedDeck.length !== C.DECK_SIZE;
   }
 
   $('#deckGrid').addEventListener('click', (e) => {
+    if (getLockedDeckForSelectedLevel()) return;
     const item = e.target.closest('.deck-item');
     if (!item) return;
     const id = item.dataset.id;
@@ -1019,18 +1183,42 @@
   // =========================================================
   //  CONTROLS / MENU
   // =========================================================
+  function renderLevelButtons() {
+    availableLevels = typeof getAllLevels === 'function' ? getAllLevels() : [];
+    const wrap = $('#levels');
+    if (!wrap) return;
+    wrap.innerHTML = availableLevels.map((lv) => {
+      const star = lv._custom ? '★ ' : '';
+      return `<button data-lv="${lv.levelId}" class="${lv.levelId === selectedLevelId ? 'active' : ''}">${star}${lv.levelId} · ${lv.name}</button>`;
+    }).join('');
+    const cur = availableLevels.find((x) => x.levelId === selectedLevelId) || availableLevels[0];
+    const desc = $('#levelDesc');
+    if (desc && cur) {
+      const modeTag = cur.botAI && cur.botAI.enabled ? 'Wave + Bot AI' : 'Thuần Wave Kịch Bản';
+      const deckTag = (cur.playerDeck && cur.playerDeck.length) ? `Bộ bài cố định ${cur.playerDeck.length} lá` : 'Tự chọn 6 lá';
+      desc.textContent = `${cur.description || ''} [${modeTag} · ${deckTag} · Gợi ý Lv${cur.recommendedPlayerLevel}]`;
+    }
+    renderDeckBuilder();
+  }
+
   function setPaused(v) { if (!S || S.over) return; paused = v; stageEl.classList.toggle('paused', v); $('#btnPause').textContent = v ? '▶' : '⏸'; }
   $('#btnPause').onclick = () => setPaused(!paused);
   $('#btnSpeed').onclick = (e) => { speed = speed === 1 ? 2 : 1; e.target.textContent = 'x' + speed; };
   $('#btnDebug').onclick = (e) => { debug = !debug; e.target.classList.toggle('on', debug); };
-  $('#btnRestart').onclick = () => { if (S) S.over = true; $('#menu').classList.remove('hidden'); };
-  $('#btnStart').onclick = () => { if (selectedDeck.length === C.DECK_SIZE) newGame(chapterId); };
-  $('#btnAgain').onclick = () => newGame(chapterId);
-  $('#btnMenu').onclick = () => { $('#result').classList.add('hidden'); $('#menu').classList.remove('hidden'); };
+  $('#btnRestart').onclick = () => { if (S) S.over = true; renderLevelButtons(); $('#menu').classList.remove('hidden'); };
+  $('#btnStart').onclick = () => { if (getLockedDeckForSelectedLevel() || selectedDeck.length === C.DECK_SIZE) newGame(selectedLevelId); };
+  $('#btnAgain').onclick = () => newGame(activeLevelData || selectedLevelId);
+  $('#btnMenu').onclick = () => { $('#result').classList.add('hidden'); renderLevelButtons(); $('#menu').classList.remove('hidden'); };
   $('#levels').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    chapterId = +b.dataset.ch;
-    document.querySelectorAll('#levels button').forEach((x) => x.classList.toggle('active', x === b));
+    selectedLevelId = b.dataset.lv;
+    const cur = availableLevels.find((x) => x.levelId === selectedLevelId);
+    if (cur && $('#cardLvSelect')) {
+      matchCardLv = cur.recommendedPlayerLevel || 11;
+      $('#cardLvSelect').value = String(matchCardLv);
+      renderCardTable();
+    }
+    renderLevelButtons();
   });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); setPaused(!paused); }
@@ -1060,9 +1248,13 @@
           : `<tr><td>${c.emoji} ${c.name}</td><td>${c.ref || ''}</td><td style="color:${rCol};font-weight:700">${c.rarity} (Lv${c.minLv}–16)</td><td><b>Lv${c.level}</b></td><td>${c.cost}</td><td>Phép</td><td>–</td><td>${c.dmg} (trụ ${c.towerDmg})</td><td>R ${c.radius}</td><td>–</td></tr>`;
       }).join('')}</table>`;
   }
+  if (availableLevels[0] && availableLevels[0].recommendedPlayerLevel) {
+    matchCardLv = availableLevels[0].recommendedPlayerLevel;
+    if (lvSel) lvSel.value = String(matchCardLv);
+  }
   renderCardTable();
-
   renderDeckBuilder();
+  renderLevelButtons();
 
   // =========================================================
   //  LOOP
@@ -1081,8 +1273,29 @@
     requestAnimationFrame(frame);
   }
 
-  newGame(2);
-  S.over = true;
-  $('#menu').classList.remove('hidden');
+  // Hỗ trợ Playtest trực tiếp từ PvE Level Editor (?playtest=1)
+  let launchedPlaytest = false;
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    if (params.get('playtest') === '1' && typeof PLAYTEST_STORAGE_KEY !== 'undefined') {
+      const raw = localStorage.getItem(PLAYTEST_STORAGE_KEY);
+      if (raw) {
+        const ptLv = JSON.parse(raw);
+        matchCardLv = ptLv.recommendedPlayerLevel || 11;
+        if ($('#cardLvSelect')) $('#cardLvSelect').value = String(matchCardLv);
+        renderCardTable();
+        newGame(ptLv);
+        launchedPlaytest = true;
+      }
+    }
+  } catch (err) {
+    console.warn('Playtest load error:', err);
+  }
+
+  if (!launchedPlaytest) {
+    newGame(selectedLevelId);
+    S.over = true;
+    $('#menu').classList.remove('hidden');
+  }
   requestAnimationFrame(frame);
 })();

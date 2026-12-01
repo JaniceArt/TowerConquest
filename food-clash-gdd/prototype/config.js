@@ -110,10 +110,20 @@ const CARDS = {
     hp: 280, dmg: 135, rate: 1.1, range: 200, speed: 135, flying: true, hitsAir: true, size: 92,
     desc: 'Ref: Minions (Common Lv1–16) – Xuất 2 Donut bay tầm ngắn 200 (2t).',
   },
+  berry: {
+    id: 'berry', name: 'Berry The Straw', ref: 'Berserker', emoji: '🍓', type: 'troop', rarity: 'Common', cost: 2, count: 1,
+    hp: 896, dmg: 102, rate: 0.6, range: 80, speed: 135, flying: false, hitsAir: false, size: 95,
+    desc: 'Ref: Berserker (Common Lv1–16) – Dâu tây cầm ống hút, cận chiến đánh siêu nhanh 0.6s.',
+  },
+  broco: {
+    id: 'broco', name: 'Broco', ref: 'Knight', emoji: '🥦', type: 'troop', rarity: 'Common', cost: 3, count: 1,
+    hp: 1766, dmg: 202, rate: 1.2, range: 120, speed: 95, flying: false, hitsAir: false, size: 118,
+    desc: 'Ref: Knight (Common Lv1–16) – Súp lơ vung lá, cận chiến cân bằng, máu bền.',
+  },
   salt: {
-    id: 'salt', name: 'Muối Hột', ref: 'Arrows', emoji: '🧂', type: 'spell', rarity: 'Common', cost: 3,
+    id: 'salt', name: 'Muối Hột (Salt)', ref: 'Arrows', emoji: '🧂', type: 'spell', rarity: 'Common', cost: 3,
     radius: 350, dmg: 366, towerDmg: 111, delay: 0.55, fx: '#ffffff',
-    desc: 'Ref: Arrows (Common Lv1–16) – Bán kính 350 (3.5t), dọn bầy & lính bay.',
+    desc: 'Ref: Arrows (Common Lv1–16) – Rắc muối diện rộng R=350 (3.5t), dọn bầy & lính bay.',
   },
   vinegar: {
     id: 'vinegar', name: 'Bom Giấm', ref: 'Fireball', emoji: '🍾', type: 'spell', rarity: 'Rare', cost: 4,
@@ -122,6 +132,12 @@ const CARDS = {
   },
 
   /* ---------------- ĐẾ CHẾ NẤM MỐC (Bot PvE – chuẩn Lv11) ---------------- */
+  green_shroom: {
+    id: 'green_shroom', name: 'Nấm Xanh Nhanh Nhẹn', ref: 'Berserker (x2 AS, x0.4 DMG)',
+    blob: { color: '#27ae60', spot: '#b8f28c' }, type: 'troop', rarity: 'Common', cost: 2, count: 1,
+    hp: 896, dmg: 41, rate: 0.3, range: 80, speed: 135, flying: false, hitsAir: false, size: 92,
+    desc: 'Ref: Berserker chỉnh hệ số – Tốc đánh x2 (0.3s), ST x0.4 (41), cận chiến mặt đất.',
+  },
   spores: {
     id: 'spores', name: 'Bào Tử Lúc Nhúc', ref: 'Goblins/Skeletons', emoji: '🦠', type: 'troop', rarity: 'Common', cost: 2, count: 3,
     hp: 160, dmg: 105, rate: 1.1, range: 80, speed: 175, flying: false, hitsAir: false, size: 72,
@@ -150,9 +166,9 @@ const CARDS = {
   },
 };
 
-const FOOD_COLLECTION = ['valentino', 'tom', 'lemonade', 'milky', 'avocador', 'boba', 'chips', 'donuts', 'salt', 'vinegar'];
-const DEFAULT_DECK = ['valentino', 'tom', 'lemonade', 'milky', 'donuts', 'salt'];
-const MOLD_DECK = ['spores', 'brute', 'spitter', 'flies', 'slime', 'cloud'];
+const FOOD_COLLECTION = ['valentino', 'milky', 'berry', 'broco', 'tom', 'lemonade', 'avocador', 'boba', 'chips', 'donuts', 'salt', 'vinegar'];
+const DEFAULT_DECK = ['valentino', 'milky', 'berry', 'broco', 'donuts', 'salt'];
+const MOLD_DECK = ['green_shroom', 'spores', 'brute', 'spitter', 'flies', 'slime', 'cloud'];
 
 /* Chương PvE (GDD 2.7) */
 const CHAPTERS = {

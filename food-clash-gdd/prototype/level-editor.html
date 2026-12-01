@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Clash – PvE Visual Level Editor (Project 20261)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="level-editor.css?v=20261201_2">
+</head>
+<body>
+  <div id="editorApp">
+    <!-- TOP TOOLBAR -->
+    <header id="topbar">
+      <div class="brand">
+        <span class="logo">🛠</span>
+        <div>
+          <h1>PvE Level Editor</h1>
+          <small>Food Clash: Mold Invasion · GDD v2.1</small>
+        </div>
+      </div>
+
+      <div class="level-picker">
+        <select id="levelSelect" title="Chọn phó bản PvE"></select>
+        <button id="btnNew" title="Tạo phó bản mới">+ Mới</button>
+        <button id="btnDup" title="Nhân bản màn đang chọn">⧉ Nhân bản</button>
+        <button id="btnDel" class="danger" title="Xóa bản tùy chỉnh / Khôi phục preset">🗑</button>
+      </div>
+
+      <div class="actions">
+        <input type="file" id="fileImport" accept=".json" hidden>
+        <button id="btnImport" title="Nhập file JSON">📂 Import</button>
+        <button id="btnExport" title="Xuất file JSON màn này cho Unity">💾 Export JSON</button>
+        <button id="btnExportAll" title="Xuất toàn bộ các màn thành 1 gói JSON">📦 Pack</button>
+        <button id="btnPlaytest" class="primary">▶ Playtest Ngay</button>
+        <a href="index.html" class="btn-link" title="Mở giao diện Game chính">🎮 Game</a>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <div id="workspace">
+      <!-- LEFT PANEL: STAGE SETTINGS -->
+      <aside id="leftPanel" class="pane">
+        <section class="group">
+          <h2>📋 Thông tin Phó bản</h2>
+          <div class="field-row">
+            <label>Mã màn (ID)<input id="fId" type="text" placeholder="CH1_01"></label>
+            <label>Chương<input id="fChapter" type="number" min="1" max="20"></label>
+            <label>Màn<input id="fStage" type="number" min="1" max="50"></label>
+          </div>
+          <label>Tên phó bản<input id="fName" type="text"></label>
+          <label>Mô tả / Mục tiêu dạy người chơi<textarea id="fDesc" rows="2"></textarea></label>
+          <div class="field-row">
+            <label>Lv gợi ý<input id="fRecLv" type="number" min="1" max="16"></label>
+            <label>Thời gian (s)<input id="fDuration" type="number" min="60" max="240" step="10"></label>
+            <label>x2 ở (s cuối)<input id="fDoubleAt" type="number" min="0" max="120" step="10"></label>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2>🏰 Công trình Nấm Mốc</h2>
+          <div class="field-row">
+            <label>Level trụ (1–16)<input id="fTowerLv" type="number" min="1" max="16"></label>
+            <label>xHP Trụ bậc<input id="fStepMult" type="number" min="0.3" max="5" step="0.05"></label>
+            <label>xHP Nhà chính<input id="fMainMult" type="number" min="0.3" max="5" step="0.05"></label>
+          </div>
+          <label class="checkbox-row">
+            <input id="fMainAwake" type="checkbox">
+            <span>Nhà chính địch thức sẵn từ đầu trận</span>
+          </label>
+          <div id="towerPreview" class="stat-pill"></div>
+        </section>
+
+        <section class="group">
+          <div class="group-head">
+            <h2>🃏 Bộ bài Người Chơi</h2>
+            <button id="btnClearPlayerDeck" style="padding:2px 7px;font-size:11px;" title="Bỏ khóa để người chơi tự chọn 6 lá">Tự do</button>
+          </div>
+          <div id="playerDeckHint" class="mini-label">Chọn 3–6 lá để khóa bộ bài màn hướng dẫn (bỏ chọn hết = tự do):</div>
+          <div id="playerDeckGrid" class="mini-deck"></div>
+        </section>
+
+        <section class="group">
+          <div class="group-head">
+            <h2>🤖 Reactive Bot AI</h2>
+            <label class="switch">
+              <input id="fBotEnabled" type="checkbox">
+              <span>Bật AI</span>
+            </label>
+          </div>
+          <div id="botFields">
+            <div class="field-row">
+              <label>Lv thẻ Bot<input id="fBotLv" type="number" min="1" max="16"></label>
+              <label>Tốc hồi 💧 (x)<input id="fBotRegen" type="number" min="0.3" max="2.0" step="0.05"></label>
+            </div>
+            <div class="field-row">
+              <label>Chu kỳ nghĩ (s)<input id="fBotThink" type="number" min="0.3" max="3.0" step="0.05"></label>
+              <label>Ngưỡng đẩy<input id="fBotPush" type="number" min="4" max="10" step="1"></label>
+              <label>Bầy phép<input id="fBotCluster" type="number" min="2" max="8" step="1"></label>
+            </div>
+            <div class="mini-label">Bộ bài của Bot AI:</div>
+            <div id="botDeckGrid" class="mini-deck"></div>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2>🎁 Phần thưởng</h2>
+          <div class="field-row">
+            <label>Vàng<input id="fGold" type="number" min="0" step="10"></label>
+            <label>Ngọc (lần đầu)<input id="fGems" type="number" min="0" step="5"></label>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER AREA: VISUAL TIMELINE + ANALYTICS CHART -->
+      <main id="centerPanel">
+        <!-- TIMELINE CARD -->
+        <section class="card-box timeline-box">
+          <div class="box-head">
+            <div>
+              <h2>⏱ Timeline Thả Quân Theo Thời Gian</h2>
+              <span class="hint">Click ô trống để thêm Wave • Kéo ngang khối Wave để dời giây • Click khối để chỉnh sửa</span>
+            </div>
+            <div class="box-tools">
+              <button id="btnAddTimeWave">+ Thêm Wave Giây</button>
+              <button id="btnSortWaves" title="Sắp xếp wave theo thứ tự thời gian">⇅ Sắp xếp</button>
+            </div>
+          </div>
+          <div id="timelineWrap">
+            <canvas id="timelineCanvas"></canvas>
+          </div>
+
+          <!-- CONDITIONAL TRIGGERS STRIP -->
+          <div class="triggers-bar">
+            <div class="triggers-head">
+              <h3>🎯 Sự kiện theo Mốc Máu / Phá Công Trình</h3>
+              <button id="btnAddCondWave">+ Thêm Trigger Công Trình</button>
+            </div>
+            <div id="condList" class="cond-list"></div>
+          </div>
+        </section>
+
+        <!-- DIFFICULTY & ELIXIR CURVE CARD -->
+        <section class="card-box analytics-box">
+          <div class="box-head">
+            <div>
+              <h2>📊 Biểu đồ Áp Lực Độ Khó (Elixir Địch vs Ngân Sách Người Chơi / 10s)</h2>
+              <span class="hint">So sánh giá trị Elixir địch thả ra (cột) với tốc độ hồi năng lượng của người chơi (đường trắng)</span>
+            </div>
+            <div id="difficultyBadge" class="diff-badge">Độ khó: Vừa</div>
+          </div>
+
+          <div id="kpiBar" class="kpi-bar"></div>
+          <div id="chartWrap">
+            <canvas id="chartCanvas"></canvas>
+          </div>
+          <div id="insightsBar" class="insights-bar"></div>
+        </section>
+      </main>
+
+      <!-- RIGHT PANEL: WAVE INSPECTOR & JSON -->
+      <aside id="rightPanel" class="pane">
+        <div class="tabs">
+          <button class="tab active" data-tab="inspector">✏️ Chi tiết Wave</button>
+          <button class="tab" data-tab="json">{} JSON Unity</button>
+        </div>
+
+        <div id="tabInspector" class="tab-body">
+          <div id="noWaveSelected" class="empty-state">
+            Chọn một khối Wave trên Timeline (hoặc bấm vào khoảng trống để tạo Wave mới) để chỉnh sửa chi tiết.
+          </div>
+
+          <div id="waveForm" class="hidden">
+            <div class="wave-title-row">
+              <span id="wBadge" class="wave-badge">w1</span>
+              <div class="wave-btn-group">
+                <button id="btnDupWave" title="Nhân bản wave">⧉</button>
+                <button id="btnDelWave" class="danger" title="Xóa wave">🗑</button>
+              </div>
+            </div>
+
+            <label>Loại Trigger
+              <select id="wTriggerType"></select>
+            </label>
+
+            <label id="wTriggerValWrap">
+              <span id="wTriggerValLabel">Thời điểm kích hoạt (giây)</span>
+              <input id="wTriggerVal" type="number" min="0" max="180" step="1">
+            </label>
+
+            <label>Đơn vị Nấm Mốc
+              <select id="wUnitId"></select>
+            </label>
+
+            <div class="field-row">
+              <label>Level thẻ (1–16)<input id="wUnitLv" type="number" min="1" max="16"></label>
+              <label>Số lần thả (Count)<input id="wCount" type="number" min="1" max="10"></label>
+            </div>
+
+            <label>Giãn cách giữa các lần thả (giây)<input id="wInterval" type="number" min="0.2" max="15" step="0.1"></label>
+
+            <div id="wRepeatBox" class="field-row">
+              <label>Lặp lại mỗi (s, 0=tắt)<input id="wRepeatEvery" type="number" min="0" max="120" step="1"></label>
+              <label>Tổng chu kỳ lặp<input id="wRepeatCount" type="number" min="1" max="20" step="1"></label>
+            </div>
+
+            <label>Ghi chú thiết kế<input id="wNote" type="text" placeholder="VD: Dạy người chơi đánh quân bay..."></label>
+
+            <div id="wUnitStats" class="unit-card-preview"></div>
+          </div>
+
+          <div class="all-waves-section">
+            <h3>📑 Danh sách tất cả Wave (<span id="waveTotalCount">0</span>)</h3>
+            <div id="waveListMini" class="wave-list-mini"></div>
+          </div>
+        </div>
+
+        <div id="tabJson" class="tab-body hidden">
+          <div class="json-tools">
+            <span>Chuẩn <code>JsonUtility</code> cho Unity</span>
+            <button id="btnCopyJson">📋 Copy JSON</button>
+          </div>
+          <pre id="jsonPreview"></pre>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="config.js?v=20261201_2"></script>
+  <script src="levels.js?v=20261201_2"></script>
+  <script src="level-editor.js?v=20261201_2"></script>
+</body>
+</html>

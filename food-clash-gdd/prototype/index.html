@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261201_2">
 </head>
 <body>
   <div id="app">
@@ -31,6 +31,7 @@
         <button id="btnSpeed" title="Tốc độ mô phỏng">x1</button>
         <button id="btnDebug" class="on" title="Lớp debug GDD (D)">📐</button>
         <button id="btnRestart" title="Về menu">↺</button>
+        <a id="btnEditorHud" href="level-editor.html" title="Mở PvE Level Editor" style="display:inline-flex;align-items:center;justify-content:center;padding:0 10px;height:34px;border-radius:10px;border:1px solid rgba(255,200,87,.5);background:rgba(255,200,87,.15);color:#ffd36e;text-decoration:none;font-family:var(--display);font-weight:700;font-size:13px;">🛠 Editor</a>
       </nav>
     </header>
 
@@ -69,11 +70,8 @@
       <h1>🍫 Food Clash <span>MOLD INVASION · GDD v2.0</span></h1>
       <p class="sub">Đồ ăn tươi ngon xuất kích từ Tủ Lạnh Tổng chống lại Đế chế Nấm Mốc!</p>
 
-      <div class="levels" id="levels">
-        <button data-ch="1">Chương 1 · Quầy Bếp Ẩm</button>
-        <button data-ch="2" class="active">Chương 2 · Tủ Bánh Mì</button>
-        <button data-ch="3">Chương 3 · Vua Mốc (Boss)</button>
-      </div>
+      <div class="levels" id="levels"></div>
+      <p id="levelDesc" style="font-size:12px;color:#cfe8d5;margin:-8px 0 12px;"></p>
 
       <div class="deck-builder">
         <div class="deck-header">
@@ -87,7 +85,10 @@
         <div id="deckGrid" class="deck-grid"></div>
       </div>
 
-      <button id="btnStart" class="primary">⚔️ BẮT ĐẦU CHIẾN ĐẤU</button>
+      <div class="row" style="margin-bottom:4px;">
+        <button id="btnStart" class="primary">⚔️ BẮT ĐẦU CHIẾN ĐẤU</button>
+        <a href="level-editor.html" style="display:inline-flex;align-items:center;padding:10px 20px;border-radius:10px;border:1px solid rgba(255,200,87,.55);background:rgba(255,200,87,.14);color:#ffd36e;text-decoration:none;font-family:var(--display);font-weight:700;font-size:17px;">🛠 Mở Level Editor</a>
+      </div>
 
       <details>
         <summary>Luật chơi cập nhật (GDD v2.0)</summary>
@@ -113,12 +114,14 @@
       <div id="resStats"></div>
       <div class="row">
         <button id="btnAgain" class="primary">Chơi lại</button>
-        <button id="btnMenu">Đổi bộ bài / Chương</button>
+        <button id="btnMenu">Đổi bộ bài / Màn</button>
+        <a id="btnBackEditor" href="level-editor.html" style="display:inline-flex;align-items:center;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,200,87,.55);background:rgba(255,200,87,.14);color:#ffd36e;text-decoration:none;font-family:var(--display);font-weight:700;font-size:16px;">🛠 Sửa Màn</a>
       </div>
     </div>
   </section>
 
-  <script src="config.js"></script>
-  <script src="game.js"></script>
+  <script src="config.js?v=20261201_2"></script>
+  <script src="levels.js?v=20261201_2"></script>
+  <script src="game.js?v=20261201_2"></script>
 </body>
 </html>
