@@ -101,12 +101,20 @@ public class UnitSpawner : MonoBehaviour
         if (stats == null || unitPrefab == null) return;
 
         float houseEdge = MapConfig.ToUnity(MapConfig.MainHouseDiam * 0.5f);
-        float x = team == TeamSide.Left
+        float baseX = team == TeamSide.Left
             ? -MapConfig.MainHouseX + houseEdge
             :  MapConfig.MainHouseX - houseEdge;
 
-        GameObject go = Instantiate(unitPrefab, new Vector3(x, 0f, 0f), Quaternion.identity);
-        Unit unit = go.GetComponent<Unit>();
-        unit.Init(stats, team);
+        float dir = team == TeamSide.Left ? 1f : -1f;
+        int count = stats.spawnCount > 0 ? stats.spawnCount : 1;
+        float spacing = 0.45f;
+
+        for (int i = 0; i < count; i++)
+        {
+            float x = baseX - dir * i * spacing;
+            GameObject go = Instantiate(unitPrefab, new Vector3(x, 0f, 0f), Quaternion.identity);
+            Unit unit = go.GetComponent<Unit>();
+            unit.Init(stats, team);
+        }
     }
 }

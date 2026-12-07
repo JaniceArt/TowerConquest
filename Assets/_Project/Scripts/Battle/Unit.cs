@@ -39,6 +39,7 @@ public class Unit : MonoBehaviour, IDamageable
         currentHp = stats.maxHp;
 
         float groundY = -2f;
+        float flyOffset = stats.unitType == UnitType.Flying ? 1.7f : 0f;
         if (stats.animatorController != null)
         {
             if (anim == null) anim = gameObject.AddComponent<Animator>();
@@ -47,7 +48,7 @@ public class Unit : MonoBehaviour, IDamageable
             anim.Play("Walk");
             sr.color = Color.white;
             transform.localScale = new Vector3(team == TeamSide.Right ? -1f : 1f, 1f, 1f);
-            transform.position = new Vector3(transform.position.x, groundY, 0f);
+            transform.position = new Vector3(transform.position.x, groundY + flyOffset, 0f);
         }
         else
         {
@@ -56,7 +57,7 @@ public class Unit : MonoBehaviour, IDamageable
             float sx = stats.placeholderSize.x;
             float sy = stats.placeholderSize.y;
             transform.localScale = new Vector3(team == TeamSide.Right ? -sx : sx, sy, 1f);
-            transform.position = new Vector3(transform.position.x, groundY + sy * 0.5f, 0f);
+            transform.position = new Vector3(transform.position.x, groundY + flyOffset + sy * 0.5f, 0f);
         }
 
         gameObject.layer = LayerMask.NameToLayer(team == TeamSide.Left ? "TeamLeft" : "TeamRight");
@@ -154,6 +155,8 @@ public class Unit : MonoBehaviour, IDamageable
         if (isDying) return;
         isDying = true;
         GameEvents.TriggerUnitDied(this);
+        if (stats != null && stats.deathDamage > 0f && stats.deathRadius > 0f && UnitManager.Instance != null)
+            UnitManager.Instance.DealAreaDamage(team, transform.position.x, stats.deathRadius, stats.deathDamage, stats.deathDamage * 0.5f);
         if (anim != null && anim.enabled && anim.runtimeAnimatorController != null)
         {
             anim.Play("Die");

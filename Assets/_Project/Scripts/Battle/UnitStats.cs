@@ -13,6 +13,9 @@ public class UnitStats : ScriptableObject
     public float attackRangeDoc;
     public float attackCooldown;
     public int manaCost;
+    public int spawnCount = 1;
+    public float deathDamage;
+    public float deathRadius;
 
     public Color placeholderColor = Color.white;
     public Vector2 placeholderSize = Vector2.one;

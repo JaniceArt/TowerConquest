@@ -21,5 +21,8 @@ MonoBehaviour:
   attackRangeDoc: 0.2
   attackCooldown: 1
   manaCost: 3
+  spawnCount: 1
+  deathDamage: 60
+  deathRadius: 2.5
   placeholderColor: {r: 0.076618, g: 0.30671147, b: 0.79622644, a: 1}
   placeholderSize: {x: 1, y: 1}
