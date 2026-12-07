@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "levelId": "CH1_02",
+  "chapter": 1,
+  "stage": 2,
+  "name": "Đàn Ruồi Giấm",
+  "description": "Giới thiệu quân bay (Ruồi Giấm) và xạ thủ (Nấm Phun Bào Tử). Gợi ý mang Milky Cartoneey, Boba Bob hoặc Muối Hột.",
+  "recommendedPlayerLevel": 11,
+  "matchDuration": 120,
+  "suddenDeathDuration": 60,
+  "doubleEnergyAt": 60,
+  "towers": {
+    "enemyLevel": 11,
+    "stepTowerHpMult": 1,
+    "mainTowerHpMult": 1,
+    "mainStartAwake": false
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "triggerType": "Time",
+      "triggerValue": 5,
+      "unitId": "flies",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1.2,
+      "repeatEvery": 20,
+      "repeatCount": 3,
+      "note": "Ruồi Giấm bay mở màn"
+    },
+    {
+      "id": "w2",
+      "triggerType": "Time",
+      "triggerValue": 14,
+      "unitId": "slime",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 22,
+      "repeatCount": 2,
+      "note": "Nhớt Mốc che đạn"
+    },
+    {
+      "id": "w3",
+      "triggerType": "Time",
+      "triggerValue": 28,
+      "unitId": "spitter",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 26,
+      "repeatCount": 2,
+      "note": "Nấm Phun Bào Tử bắn hỗ trợ"
+    },
+    {
+      "id": "w4",
+      "triggerType": "Time",
+      "triggerValue": 62,
+      "unitId": "flies",
+      "unitLevel": 11,
+      "count": 2,
+      "spawnInterval": 2.2,
+      "repeatEvery": 18,
+      "repeatCount": 3,
+      "note": "Bầy Ruồi Giấm dày ở phút x2"
+    },
+    {
+      "id": "w5",
+      "triggerType": "Time",
+      "triggerValue": 74,
+      "unitId": "spitter",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 18,
+      "repeatCount": 2,
+      "note": "Xạ thủ mốc yểm trợ"
+    },
+    {
+      "id": "w6",
+      "triggerType": "StepTowerHpBelow",
+      "triggerValue": 50,
+      "unitId": "flies",
+      "unitLevel": 11,
+      "count": 2,
+      "spawnInterval": 1.5,
+      "repeatEvery": 0,
+      "repeatCount": 1,
+      "note": "Trụ < 50%: thả gấp 2 bầy Ruồi Giấm"
+    }
+  ],
+  "botAI": {
+    "enabled": false,
+    "deck": [
+      "spores",
+      "slime",
+      "spitter",
+      "flies",
+      "brute",
+      "cloud"
+    ],
+    "cardLevel": 11,
+    "energyRegenMult": 0.7,
+    "thinkInterval": 1.4,
+    "pushThreshold": 9,
+    "clusterSpellMin": 4
+  },
+  "rewards": {
+    "gold": 180,
+    "firstClearGems": 15,
+    "unlockCardId": "avocador"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "levelId": "CH1_01",
+  "chapter": 1,
+  "stage": 1,
+  "name": "Level 1 · Quầy Bếp Ẩm (Mở Màn)",
+  "description": "Màn 1 hướng dẫn: Người chơi có 3 lá cố định — El Valentino (Giant), Milky Cartoneey (Musketeer), Berry The Straw (Berserker). Kẻ địch chỉ có 1 lá duy nhất: Nấm Xanh Nhanh Nhẹn.",
+  "recommendedPlayerLevel": 3,
+  "playerDeck": [
+    "valentino",
+    "milky",
+    "berry"
+  ],
+  "matchDuration": 120,
+  "suddenDeathDuration": 60,
+  "doubleEnergyAt": 60,
+  "towers": {
+    "enemyLevel": 3,
+    "stepTowerHpMult": 0.9,
+    "mainTowerHpMult": 0.9,
+    "mainStartAwake": false
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "triggerType": "Time",
+      "triggerValue": 4,
+      "unitId": "green_shroom",
+      "unitLevel": 3,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 14,
+      "repeatCount": 4,
+      "note": "Mở màn làm quen: 1 Nấm Xanh mỗi 14s (dạy thả Berry chặn 1v1)"
+    },
+    {
+      "id": "w2",
+      "triggerType": "Time",
+      "triggerValue": 26,
+      "unitId": "green_shroom",
+      "unitLevel": 3,
+      "count": 2,
+      "spawnInterval": 2.5,
+      "repeatEvery": 26,
+      "repeatCount": 2,
+      "note": "Đợt đôi giữa phút 1: dạy phối hợp El Valentino + Milky"
+    },
+    {
+      "id": "w3",
+      "triggerType": "Time",
+      "triggerValue": 62,
+      "unitId": "green_shroom",
+      "unitLevel": 3,
+      "count": 2,
+      "spawnInterval": 1.8,
+      "repeatEvery": 14,
+      "repeatCount": 4,
+      "note": "Cao trào phút x2: 2 Nấm Xanh mỗi 14s"
+    },
+    {
+      "id": "w4",
+      "triggerType": "StepTowerHpBelow",
+      "triggerValue": 50,
+      "unitId": "green_shroom",
+      "unitLevel": 3,
+      "count": 2,
+      "spawnInterval": 1.5,
+      "repeatEvery": 0,
+      "repeatCount": 1,
+      "note": "Trụ địch < 50% HP: thả 2 Nấm Xanh cứu trụ"
+    },
+    {
+      "id": "w5",
+      "triggerType": "OnStepTowerDestroyed",
+      "triggerValue": 0,
+      "unitId": "green_shroom",
+      "unitLevel": 4,
+      "count": 3,
+      "spawnInterval": 1.2,
+      "repeatEvery": 0,
+      "repeatCount": 1,
+      "note": "Vỡ trụ bậc thềm: 3 Nấm Xanh Lv4 phản công cuối"
+    }
+  ],
+  "botAI": {
+    "enabled": false,
+    "deck": [
+      "green_shroom"
+    ],
+    "cardLevel": 3,
+    "energyRegenMult": 0.55,
+    "thinkInterval": 1.8,
+    "pushThreshold": 8,
+    "clusterSpellMin": 4
+  },
+  "rewards": {
+    "gold": 120,
+    "firstClearGems": 10,
+    "unlockCardId": "broco"
+  }
+}

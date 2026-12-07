@@ -16,6 +16,13 @@ public class UnitStats : ScriptableObject
     public int spawnCount = 1;
     public float deathDamage;
     public float deathRadius;
+    public float splashRadius;
+
+    public Sprite projectileSprite;
+    public float projectileSpeed = 12f;
+    public float projectileArcHeight;
+    public Vector2 projectileSpawnOffset = new Vector2(0.45f, 0.7f);
+    public RuntimeAnimatorController hitVfxController;
 
     public Color placeholderColor = Color.white;
     public Vector2 placeholderSize = Vector2.one;

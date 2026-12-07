@@ -19,10 +19,12 @@ MonoBehaviour:
   damage: 20
   moveSpeed: 3
   attackRangeDoc: 0.2
-  attackCooldown: 1
-  manaCost: 3
+  attackCooldown: 1.5
+  manaCost: 2
   spawnCount: 1
   deathDamage: 60
   deathRadius: 2.5
   placeholderColor: {r: 0.076618, g: 0.30671147, b: 0.79622644, a: 1}
   placeholderSize: {x: 1, y: 1}
+  animatorController: {fileID: 9100000, guid: dde82bb36d0f8dda7a3e40bbe9ece5cb, type: 2}
+  cardIcon: {fileID: -6802932899843769225, guid: e3933bfb51aeffc4dba2f329b2915a64, type: 3}

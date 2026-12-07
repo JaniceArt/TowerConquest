@@ -29,6 +29,13 @@ public class UnitSpawner : MonoBehaviour
         InitDeck();
     }
 
+    public void SetDeck(List<UnitStats> newDeck)
+    {
+        if (newDeck == null || newDeck.Count == 0) return;
+        deck = new List<UnitStats>(newDeck);
+        InitDeck();
+    }
+
     void InitDeck()
     {
         hand.Clear();

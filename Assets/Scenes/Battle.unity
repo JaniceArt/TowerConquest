@@ -704,6 +704,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b801, type: 2}
   - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b802, type: 2}
   - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b803, type: 2}
+  - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b804, type: 2}
+  - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b805, type: 2}
+  - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b806, type: 2}
+  - {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b807, type: 2}
 --- !u!114 &1469231023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2384,7 +2388,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 4}
-  m_SizeDelta: {x: 78, y: 78}
+  m_SizeDelta: {x: 112, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000000316
 CanvasRenderer:
@@ -2415,8 +2419,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -3051,7 +3055,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 18}
-  m_SizeDelta: {x: 102, y: 102}
+  m_SizeDelta: {x: 146, y: 112}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000000409
 CanvasRenderer:
@@ -3082,8 +3086,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -3483,7 +3487,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 18}
-  m_SizeDelta: {x: 102, y: 102}
+  m_SizeDelta: {x: 146, y: 112}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000000429
 CanvasRenderer:
@@ -3514,8 +3518,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -3915,7 +3919,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 18}
-  m_SizeDelta: {x: 102, y: 102}
+  m_SizeDelta: {x: 146, y: 112}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2000000449
 CanvasRenderer:
@@ -3946,8 +3950,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -4620,6 +4624,82 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: PLAY AGAIN
+--- !u!1 &2000000600
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2000000601}
+  - component: {fileID: 2000000602}
+  m_Layer: 0
+  m_Name: LevelManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2000000601
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000600}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2000000602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3000001000000000000000000000002, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelManager
+  levelResourcePath: Levels/CH1_01
+  overrideLevelJson: {fileID: 0}
+  fallbackEnemyStats: {fileID: 11400000, guid: 5fd48ef6aae3f4940b5e043ba8039bff, type: 2}
+  unitCatalog:
+  - unitId: valentino
+    stats: {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b801, type: 2}
+  - unitId: milky
+    stats: {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b802, type: 2}
+  - unitId: chips
+    stats: {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b803, type: 2}
+  - unitId: avocador
+    stats: {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b804, type: 2}
+  - unitId: boba
+    stats: {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b805, type: 2}
+  - unitId: donuts
+    stats: {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b806, type: 2}
+  - unitId: lemonade
+    stats: {fileID: 11400000, guid: c01d4a10e7b74094ebfa752eacc2b807, type: 2}
+  - unitId: tom
+    stats: {fileID: 11400000, guid: 004a6590b7074094ebfa752eacc2b8c5, type: 2}
+  - unitId: berry
+    stats: {fileID: 11400000, guid: 004a6590b7074094ebfa752eacc2b8c5, type: 2}
+  - unitId: brute
+    stats: {fileID: 11400000, guid: e01d4a10e7b74094ebfa752eacc2b901, type: 2}
+  - unitId: spitter
+    stats: {fileID: 11400000, guid: e01d4a10e7b74094ebfa752eacc2b902, type: 2}
+  - unitId: spores
+    stats: {fileID: 11400000, guid: e01d4a10e7b74094ebfa752eacc2b903, type: 2}
+  - unitId: slime
+    stats: {fileID: 11400000, guid: 5fd48ef6aae3f4940b5e043ba8039bff, type: 2}
+  - unitId: green_shroom
+    stats: {fileID: 11400000, guid: 5fd48ef6aae3f4940b5e043ba8039bff, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -4636,3 +4716,4 @@ SceneRoots:
   - {fileID: 814855292}
   - {fileID: 2000000011}
   - {fileID: 2000000101}
+  - {fileID: 2000000601}

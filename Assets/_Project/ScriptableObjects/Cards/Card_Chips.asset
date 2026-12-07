@@ -15,14 +15,16 @@ MonoBehaviour:
   unitName: Chips
   unitType: 0
   attackTarget: 0
-  maxHp: 40
-  damage: 15
+  maxHp: 45
+  damage: 25
   moveSpeed: 3.5
   attackRangeDoc: 0.15
   attackCooldown: 1.1
   manaCost: 1
-  spawnCount: 3
+  spawnCount: 1
   deathDamage: 0
   deathRadius: 0
   placeholderColor: {r: 1, g: 0.82, b: 0.2, a: 1}
-  placeholderSize: {x: 0.6, y: 0.6}
+  placeholderSize: {x: 0.85, y: 0.8}
+  animatorController: {fileID: 9100000, guid: efa54c4662b6606b646740c437f72b29, type: 2}
+  cardIcon: {fileID: -2664829653327829168, guid: a6421c67cd9ade44caf6ff7eb7d75aba, type: 3}

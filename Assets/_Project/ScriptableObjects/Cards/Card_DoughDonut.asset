@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b443f50b671076f45956a32302814781, type: 3}
+  m_Name: Card_DoughDonut
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStats
+  unitName: Dough Donuts
+  unitType: 2
+  attackTarget: 2
+  maxHp: 60
+  damage: 28
+  moveSpeed: 3.5
+  attackRangeDoc: 2.0
+  attackCooldown: 1.1
+  manaCost: 3
+  spawnCount: 1
+  deathDamage: 0
+  deathRadius: 0
+  placeholderColor: {r: 0.85, g: 0.6, b: 0.45, a: 1}
+  placeholderSize: {x: 1.0, y: 1.2}
+  animatorController: {fileID: 9100000, guid: 5ddca1d3ac22bb783acd10a3df35a488, type: 2}
+  cardIcon: {fileID: 5051514470477673748, guid: 24142e324d459b249a658c8b161f1642, type: 3}

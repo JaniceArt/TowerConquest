@@ -95,10 +95,31 @@ public class Unit : MonoBehaviour, IDamageable
                 if (attackTimer >= AttackCooldown)
                 {
                     attackTimer = 0f;
-                    target.TakeDamage(stats.damage);
+                    PerformAttack();
                 }
                 break;
         }
+    }
+
+    void PerformAttack()
+    {
+        if (!IsTargetValid(target) || stats == null) return;
+
+        if (stats.projectileSprite != null)
+        {
+            float dir = team == TeamSide.Left ? 1f : -1f;
+            Vector3 offset = new Vector3(stats.projectileSpawnOffset.x * dir, stats.projectileSpawnOffset.y, 0f);
+            Projectile.Spawn(transform.position + offset, target, team, stats);
+            return;
+        }
+
+        if (stats.splashRadius > 0f && UnitManager.Instance != null)
+        {
+            UnitManager.Instance.DealAreaDamage(team, target.Position.x, stats.splashRadius, stats.damage, stats.damage);
+            return;
+        }
+
+        target.TakeDamage(stats.damage);
     }
 
     void Move()

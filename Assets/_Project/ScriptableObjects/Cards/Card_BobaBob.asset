@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b443f50b671076f45956a32302814781, type: 3}
+  m_Name: Card_BobaBob
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStats
+  unitName: Boba Bob
+  unitType: 1
+  attackTarget: 2
+  maxHp: 40
+  damage: 18
+  moveSpeed: 4.5
+  attackRangeDoc: 6.5
+  attackCooldown: 0.8
+  manaCost: 3
+  spawnCount: 1
+  deathDamage: 0
+  deathRadius: 0
+  splashRadius: 0
+  projectileSprite: {fileID: -5360949446496868709, guid: 999c881421dce4244870a441d627111d, type: 3}
+  projectileSpeed: 16
+  projectileArcHeight: 0
+  projectileSpawnOffset: {x: 0.55, y: 0.5}
+  hitVfxController: {fileID: 9100000, guid: b0ba0001000000000000000000000001, type: 2}
+  placeholderColor: {r: 0.75, g: 0.58, b: 0.4, a: 1}
+  placeholderSize: {x: 1.0, y: 1.1}
+  animatorController: {fileID: 9100000, guid: 0f16d40f5ff87cc224801110b8d1f940, type: 2}
+  cardIcon: {fileID: 8959975246008980597, guid: 9e268edbf0913cb45abf02e472ee0d63, type: 3}

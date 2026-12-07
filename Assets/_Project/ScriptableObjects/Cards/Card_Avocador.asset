@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b443f50b671076f45956a32302814781, type: 3}
+  m_Name: Card_Avocador
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStats
+  unitName: Avocador
+  unitType: 0
+  attackTarget: 0
+  maxHp: 140
+  damage: 75
+  moveSpeed: 3.5
+  attackRangeDoc: 0.8
+  attackCooldown: 1.6
+  manaCost: 4
+  spawnCount: 1
+  deathDamage: 0
+  deathRadius: 0
+  placeholderColor: {r: 0.35, g: 0.65, b: 0.25, a: 1}
+  placeholderSize: {x: 1.25, y: 1.35}
+  animatorController: {fileID: 9100000, guid: bea3db171acbdd27dcecca1600294859, type: 2}
+  cardIcon: {fileID: 1351680319391795372, guid: 5d903ac3b7939684c88ff6c6485e9ec9, type: 3}

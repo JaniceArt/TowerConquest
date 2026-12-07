@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b443f50b671076f45956a32302814781, type: 3}
+  m_Name: Card_LemoNade
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStats
+  unitName: Lemo-nade
+  unitType: 1
+  attackTarget: 2
+  maxHp: 85
+  damage: 30
+  moveSpeed: 2.5
+  attackRangeDoc: 5.5
+  attackCooldown: 1.4
+  manaCost: 5
+  spawnCount: 1
+  deathDamage: 0
+  deathRadius: 0
+  splashRadius: 1.5
+  projectileSprite: {fileID: -2137616532227916314, guid: 44da0fd74c2ab4e499163ad952ecc3ab, type: 3}
+  projectileSpeed: 10
+  projectileArcHeight: 1.2
+  projectileSpawnOffset: {x: 0.45, y: 0.7}
+  hitVfxController: {fileID: 0}
+  placeholderColor: {r: 1, g: 0.9, b: 0.25, a: 1}
+  placeholderSize: {x: 1.15, y: 1.2}
+  animatorController: {fileID: 9100000, guid: 40763ffdd69fc347739a2391111888c9, type: 2}
+  cardIcon: {fileID: 5385652848337743024, guid: d6b12bf0febfa8d4c9c9121c797f37a9, type: 3}
