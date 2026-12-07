@@ -1,0 +1,46 @@
+I. Hướng dẫn sử dụng playtest_sim: (nhớ đưa file vào thư mục Prototype của cái food clash prototype nhé) 
+    Mở file level-editor.html đảm bảo thẻ <script src="playtest_sim.js"></script> được đặt vào. 
+
+    Ấn f12 bật console lên xong dùng các lệnh sau để chạy mô phỏng: 
+        - Test toàn bộ các màn chơi (Mặc định trình độ Phổ thông):
+            runBatchPlaytest(getAllLevels(), 500);
+        - Test toàn bộ các màn chơi theo từng trình độ riêng lẻ: 
+            runBatchPlaytest(getAllLevels(), 500, 'newbie');
+            runBatchPlaytest(getAllLevels(), 500, 'average');
+            runBatchPlaytest(getAllLevels(), 500, 'pro');
+        - Test riêng màn đang chỉnh sửa trên Editor:
+            runBatchPlaytest([JSON.parse(document.getElementById('jsonPreview').textContent)], 1000);
+        - Test lẻ 1 thẻ cụ thể trong 1 màn cụ thể (ép thẻ đó luôn có mặt trong cả 500 trận):
+            testSingleCardInLevel('tên lv', 'tên thẻ', 500, 'average');
+        - Test 1 lúc tất cả trình độ người chơi: 
+            testAllSkillTiers(getAllLevels(), 500);
+
+II. Ý nghĩa các thông số trong báo cáo CSV: 
+1. Bảng Báo cáo Màn chơi (Level_Report_<skill>.csv)
+    • LevelId & LevelName: Mã định danh và tên màn chơi.
+    • SkillTier: Cấp độ trình độ của AI mô phỏng người chơi (newbie, average, pro).
+    • WinRate(%): Tỷ lệ thắng trung bình (ngưỡng lý tưởng: màn thường 65–85%, màn khó/Boss 30–55%).
+    • AvgDeckCost: Chi phí năng lượng trung bình của bộ 6 thẻ mang vào trận.
+    • AvgClearTime(s): Thời gian trung bình kết thúc trận (vượt quá 120s nghĩa là trận đấu thường xuyên kéo sang hiệp phụ Sudden Death).
+    • AvgBaseHpOnWin: Lượng máu còn lại của Nhà chính (Tủ Lạnh Tổng) khi người chơi giành chiến thắng.
+    • AvgFirstCardTime(s): Thời điểm (giây thứ mấy) người chơi bắt đầu thả lá bài đầu tiên.
+    • AvgDeckCycleTime(s): Thời gian trung bình để đánh hết 1 vòng 6 lá bài và quay lại lá ban đầu.
+    • AvgCombatX(700-6300): Tọa độ giao tranh trung bình trên trục ngang (mốc giữa sân là 3500; > 3500 là bạn ép sân, < 3500 là bị Nấm Mốc dồn ép).
+    • AvgElixirLeak(s): Tổng thời gian thanh năng lượng đầy 10/10 mà không được sử dụng (đo độ kẹt bài hoặc do dự).
+    • AvgEnergyOnLoss: Lượng năng lượng còn dư tại thời điểm thua trận.
+    • WinRateAfterEarlySubLoss(%): Tỷ lệ lật kèo thắng sau khi bị mất Trụ bậc thềm ở nửa đầu trận (đo mức độ lăn cầu tuyết).
+    • WorstTimeBlock(s): Khung 30 giây mà công trình của người chơi bị mất nhiều máu nhất (xác định đỉnh điểm khó khăn của màn).
+    • TopBaseDamagingEnemy: Loại quái Nấm Mốc gây nhiều sát thương nhất lên Nhà chính của người chơi.
+
+2. Bảng Báo cáo Cân bằng Thẻ (Card_By_Level_<skill>.csv)
+    • LevelId: Màn chơi được thống kê (tách riêng từng màn để tránh nhiễu số liệu).
+    • CardId, Name, Rarity, Cost: Mã thẻ, tên nhân vật/phép, độ hiếm và mức tiêu hao năng lượng.
+    • MatchesInDeck: Số trận đấu mà thẻ này nằm trong bộ 6 lá của người chơi.
+    • PickWhenDrawn(%): Tỷ lệ thẻ được đánh ra mỗi khi xuất hiện trên 3 ô bài trên tay.
+    • UnusedMatchRate(%): Tỷ lệ trận đấu mà thẻ có trong deck nhưng không được dùng lần nào (cao bất thường = thẻ đang bị kẹt tình huống).
+    • AvgHoldTime(s): Thời gian trung bình giữ thẻ trên tay từ lúc rút lên đến lúc thả xuống sân.
+    • SpamCycleRate(%): Tỷ lệ thẻ giá rẻ (1–2💧) được thả vội trong vòng 1.5s sau thẻ trước để xoay vòng tìm lá khác.
+    • DmgPerEnergy: Tổng sát thương thực tế thẻ gây ra chia cho tổng năng lượng tiêu tốn để gọi thẻ đó (đo hiệu quả tấn công).
+    • TankPerEnergy: Tổng sát thương thực tế thẻ hứng chịu chia cho tổng năng lượng tiêu tốn (đo khả năng chống chịu / làm lá chắn).
+    • CardWinRate(%): Tỷ lệ thắng của các trận có sử dụng thẻ này.
+    • WinRateDelta(%): Mức chênh lệch tỷ lệ thắng của thẻ so với tỷ lệ thắng trung bình của màn chơi (nằm trong khoảng ±5% là cân bằng tốt; > +10% là quá mạnh, < -10% là quá yếu).
