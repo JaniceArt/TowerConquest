@@ -28,8 +28,8 @@
 
 ### Scene & Bản đồ
 - **Scene chính:** `Assets/Scenes/Battle.unity`
-- **Hệ đơn vị (`MapConfig.cs`):** `100 đv GDD = 1 đơn vị Unity`. Bản đồ rộng 40 đơn vị (`x: -20..+20`), mặt đất tại `y = -2`.
-- **Background:** `Assets/_Project/Art/Sprites/background sketch.png` gắn trên `Ground` (`SortingOrder: -10`).
+- **Hệ đơn vị (`MapConfig.cs`):** `100 đv GDD = 1 đơn vị Unity`. Bản đồ rộng 40 đơn vị (`x: -20..+20`), mặt đất tại `MapConfig.GroundY = -0.85`.
+- **Background:** `Assets/_Project/Art/Sprites/BG ver 3 (ko có đồ trên bàn).png` gắn trên `Ground` (`SortingOrder: -10`).
 - **Camera (`CameraPan.cs`):** Di chuyển ngang bằng `A/D` hoặc phím mũi tên, tự giới hạn trong bản đồ.
 - **Công trình (`Tower.cs`):** Mỗi bên có 1 `MainHouse` (`x = ±15`) và 1 `StepTower` (`x = ±10`).
   - `StepTower` tự bắn tầm xa ngay từ đầu (cooldown 0.8s).

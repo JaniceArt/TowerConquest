@@ -38,7 +38,7 @@ public class Unit : MonoBehaviour, IDamageable
         team = unitTeam;
         currentHp = stats.maxHp;
 
-        float groundY = -2f;
+        float groundY = MapConfig.GroundY;
         float flyOffset = stats.unitType == UnitType.Flying ? 1.7f : 0f;
         if (stats.animatorController != null)
         {
