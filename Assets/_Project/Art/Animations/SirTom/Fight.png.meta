@@ -84,7 +84,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.259}
-  spritePixelsToUnits: 590
+  spritePixelsToUnits: 380
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -438,6 +438,8 @@ TextureImporter:
     nameFileIdTable:
       Fight_0: -5382899373233009760
       Fight_1: 8564380623588121763
+      Fight_10: 686026717909659728
+      Fight_11: -6801480474099295347
       Fight_2: -7627900770796985889
       Fight_3: 6437493226198353161
       Fight_4: -96064739915296782
@@ -446,8 +448,6 @@ TextureImporter:
       Fight_7: -9003658958648614438
       Fight_8: 8414889808978918611
       Fight_9: 9068822445883039686
-      Fight_10: 686026717909659728
-      Fight_11: -6801480474099295347
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

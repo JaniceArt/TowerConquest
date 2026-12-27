@@ -84,7 +84,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.259}
-  spritePixelsToUnits: 590
+  spritePixelsToUnits: 380
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -438,6 +438,8 @@ TextureImporter:
     nameFileIdTable:
       Die_0: 1786930270745651904
       Die_1: -4719536984158566258
+      Die_10: -4257444133668594695
+      Die_11: -6617464147157474538
       Die_2: -1416607318954109666
       Die_3: 919229018767256140
       Die_4: -900596479711774804
@@ -446,8 +448,6 @@ TextureImporter:
       Die_7: 1320880708430106140
       Die_8: -6048867415277363025
       Die_9: 3913552141275825157
-      Die_10: -4257444133668594695
-      Die_11: -6617464147157474538
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

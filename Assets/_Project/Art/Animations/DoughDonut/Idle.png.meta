@@ -84,7 +84,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 300
+  spritePixelsToUnits: 250
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -438,6 +438,8 @@ TextureImporter:
     nameFileIdTable:
       Idle_0: 4794118062310894621
       Idle_1: 2129413943318809055
+      Idle_10: 6452947365224169431
+      Idle_11: -6359843812828972626
       Idle_2: 491615427604007088
       Idle_3: 2908027301883890610
       Idle_4: -2636285819865007117
@@ -446,8 +448,6 @@ TextureImporter:
       Idle_7: -6244755702996487414
       Idle_8: 4417611222795466086
       Idle_9: 4196009078796692052
-      Idle_10: 6452947365224169431
-      Idle_11: -6359843812828972626
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

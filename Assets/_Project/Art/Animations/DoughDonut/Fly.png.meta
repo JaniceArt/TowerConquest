@@ -84,7 +84,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 300
+  spritePixelsToUnits: 250
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -438,6 +438,8 @@ TextureImporter:
     nameFileIdTable:
       Fly_0: 8672387010025023987
       Fly_1: -3879576359713028545
+      Fly_10: -2299767365619746824
+      Fly_11: -8988530830253853712
       Fly_2: -5289485824191982771
       Fly_3: 3166593276638170218
       Fly_4: 5469852442541288134
@@ -446,8 +448,6 @@ TextureImporter:
       Fly_7: 2424978535248144370
       Fly_8: 3938806333770824432
       Fly_9: -1287351596003665092
-      Fly_10: -2299767365619746824
-      Fly_11: -8988530830253853712
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
