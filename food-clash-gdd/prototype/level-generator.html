@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Clash – Parametric Level Generator & Auto-QA (50+ Màn)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f131c;
+      --panel: #171d2b;
+      --card: #1e2638;
+      --border: #2c3750;
+      --text: #e8eefc;
+      --muted: #93a1be;
+      --accent: #f59e0b;
+      --primary: #3b82f6;
+      --pass: #22c55e;
+      --warn: #f59e0b;
+      --fail: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-family: 'Baloo 2', cursive; font-size: 20px; line-height: 1.1; }
+    .brand small { color: var(--muted); display: block; font-size: 11px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .btn-link, select, input {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 10px;
+    }
+    button, .btn-link { cursor: pointer; text-decoration: none; font-weight: 600; transition: 0.15s; }
+    button:hover, .btn-link:hover { border-color: #5b719e; background: #263147; }
+    button.primary { background: var(--primary); border-color: #60a5fa; color: #fff; }
+    button.primary:hover { background: #2563eb; }
+    button.accent { background: #b45309; border-color: var(--accent); color: #fff; }
+    button.accent:hover { background: #d97706; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 14px;
+      padding: 14px 18px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi .k-label { font-size: 11px; color: var(--muted); }
+    .kpi .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .ch-tab { padding: 5px 11px; border-radius: 20px; background: var(--panel); }
+    .ch-tab.active { background: var(--primary); border-color: #60a5fa; color: #fff; }
+
+    .progress-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .progress-wrap.show { display: block; }
+    .progress-bar-bg { height: 7px; background: #0b0e16; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); width: 0%; transition: width 0.15s; }
+
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      max-height: calc(100vh - 220px);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #141a27;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      z-index: 2;
+    }
+    tbody tr { border-bottom: 1px solid #20283a; cursor: pointer; }
+    tbody tr:hover { background: #1f283d; }
+    tbody tr.selected { background: #223254; }
+    tbody td { padding: 6px 6px; vertical-align: middle; white-space: nowrap; }
+
+    td input[type="number"], td select {
+      padding: 3px 5px;
+      font-size: 11px;
+      background: #111622;
+    }
+    td input.num-sm { width: 48px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    td input.num-md { width: 58px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .b-hand { background: #3b2a5c; color: #d8b4fe; }
+    .b-gen  { background: #1b3a4b; color: #7dd3fc; }
+    .b-PASS { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.45); }
+    .b-WARN { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+    .b-FAIL { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
+    .b-NONE { background: #232c40; color: #8c9ab8; }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .muted { color: var(--muted); }
+
+    .inspector {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      position: sticky;
+      top: 72px;
+      max-height: calc(100vh - 90px);
+      overflow: auto;
+    }
+    .inspector h2 { margin: 0 0 4px 0; font-size: 16px; }
+    .inspector h3 { margin: 12px 0 6px 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .intel-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+    .chip.counter { border-color: #22c55e66; background: #132a1e; color: #86efac; }
+    .delta-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .delta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 7px;
+      background: #121723;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+    .d-pos { color: #4ade80; font-weight: 700; }
+    .d-neg { color: #f87171; }
+    pre.json-box {
+      background: #0b0f18;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ins-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 99;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span style="font-size:24px;">🎲</span>
+      <div>
+        <h1>Parametric Level Generator & Auto-QA</h1>
+        <small>Food Clash: Mold Invasion · 5 Chương đầu (50 Màn) + Mở rộng Ch.6+ · Tích hợp playtest_sim.js</small>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label class="muted" style="font-size:11px;">Runs/Tier:
+        <select id="selRuns">
+          <option value="40">40 (Nhanh)</option>
+          <option value="100" selected>100 (Chuẩn)</option>
+          <option value="200">200 (Kỹ)</option>
+        </select>
+      </label>
+      <button id="btnReseed" title="Đổi seed random có kiểm soát cho các màn Gen (giữ nguyên màn Des tay)">🎲 Đổi Seed (Gen)</button>
+      <button id="btnRunQA" class="primary">🧪 Chạy Auto-QA</button>
+      <button id="btnAutoTune" class="accent" title="Tự tinh chỉnh EnergyRegen & WaveIntensity cho các màn FAIL">⚙️ Auto-Tune Màn Lệch</button>
+      <button id="btnPushEditor">📥 Đẩy vào Editor</button>
+      <button id="btnExportJson">💾 Export Unity JSON</button>
+      <button id="btnExportCsv">📊 Export QA CSV</button>
+      <a href="level-editor.html" class="btn-link">🛠 Level Editor</a>
+      <a href="index.html" class="btn-link">🎮 Game</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div>
+      <div class="kpi-strip">
+        <div class="kpi"><div class="k-label">Tổng số màn</div><div class="k-val" id="kpiTotal">50</div></div>
+        <div class="kpi"><div class="k-label">Des tay / Sinh tham số</div><div class="k-val" id="kpiSplit">16 / 34</div></div>
+        <div class="kpi"><div class="k-label">Đã chạy QA</div><div class="k-val" id="kpiTested">0</div></div>
+        <div class="kpi"><div class="k-label">PASS</div><div class="k-val" style="color:var(--pass);" id="kpiPass">0</div></div>
+        <div class="kpi"><div class="k-label">WARN</div><div class="k-val" style="color:var(--warn);" id="kpiWarn">0</div></div>
+        <div class="kpi"><div class="k-label">FAIL</div><div class="k-val" style="color:var(--fail);" id="kpiFail">0</div></div>
+      </div>
+
+      <div class="tabs-bar" id="chapterTabs"></div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <span id="progressText">Đang mô phỏng...</span>
+          <span id="progressPct" class="mono">0%</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nguồn</th>
+              <th>Tên màn & Vai trò</th>
+              <th>Archetype</th>
+              <th>Rec/E.Lv</th>
+              <th>HP×</th>
+              <th>AI Preset</th>
+              <th>Regen×</th>
+              <th>Wave×</th>
+              <th>Modifier</th>
+              <th>Seed</th>
+              <th>Mục tiêu Avg</th>
+              <th>Sim (N / A / P)</th>
+              <th>SkillGap</th>
+              <th>Best Counter Δ</th>
+              <th>Time</th>
+              <th>QA</th>
+            </tr>
+          </thead>
+          <tbody id="specTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="inspector" id="inspector">
+      <div class="muted">Chọn 1 màn trong bảng để xem Enemy Intel, kết quả WinRateDelta từng thẻ và JSON chuẩn Unity.</div>
+    </aside>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="config.js?v=20261229_1"></script>
+  <script src="levels.js?v=20261229_1"></script>
+  <script src="playtest_sim.js?v=20261229_1"></script>
+  <script src="level_generator.js?v=20261229_1"></script>
+  <script>
+    'use strict';
+    (() => {
+      const LG = window.LevelGenerator;
+      const $ = (s) => document.querySelector(s);
+
+      // Bản sao specs để người dùng chỉnh trực tiếp trên UI
+      let specs = LG.BLUEPRINT_5_CHAPTERS.map((s) => JSON.parse(JSON.stringify(s)));
+      let generatedMap = new Map();
+      let qaMap = new Map();
+      let activeChapter = 0; // 0 = Tất cả
+      let selectedId = specs[0].levelId;
+      let busy = false;
+
+      function toast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function rebuildAllLevels() {
+        generatedMap.clear();
+        for (const s of specs) {
+          generatedMap.set(s.levelId, LG.generateLevelFromSpec(s));
+        }
+      }
+
+      function visibleSpecs() {
+        return activeChapter === 0 ? specs : specs.filter((s) => s.chapter === activeChapter);
+      }
+
+      function renderTabs() {
+        const chapters = Array.from(new Set(specs.map((s) => s.chapter))).sort((a, b) => a - b);
+        const bar = $('#chapterTabs');
+        bar.innerHTML = '';
+
+        const allBtn = document.createElement('button');
+        allBtn.className = 'ch-tab' + (activeChapter === 0 ? ' active' : '');
+        allBtn.textContent = `Tất cả (${specs.length})`;
+        allBtn.onclick = () => { activeChapter = 0; renderAll(); };
+        bar.appendChild(allBtn);
+
+        for (const ch of chapters) {
+          const cnt = specs.filter((s) => s.chapter === ch).length;
+          const btn = document.createElement('button');
+          btn.className = 'ch-tab' + (activeChapter === ch ? ' active' : '');
+          btn.textContent = `Chương ${ch} (${cnt})`;
+          btn.onclick = () => { activeChapter = ch; renderAll(); };
+          bar.appendChild(btn);
+        }
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'ch-tab';
+        addBtn.style.borderStyle = 'dashed';
+        addBtn.textContent = `+ Sinh Chương ${chapters[chapters.length - 1] + 1} (10 màn)`;
+        addBtn.onclick = () => {
+          const nextCh = chapters[chapters.length - 1] + 1;
+          const lastLv = Math.min(15, specs[specs.length - 1].recLv + 1);
+          const newSpecs = LG.createChapterSpecs(nextCh, lastLv);
+          specs.push(...newSpecs);
+          rebuildAllLevels();
+          activeChapter = nextCh;
+          selectedId = newSpecs[0].levelId;
+          renderAll();
+          toast(`Đã sinh 10 màn mới cho Chương ${nextCh} (Sawtooth Template)!`);
+        };
+        bar.appendChild(addBtn);
+      }
+
+      function renderKPIs() {
+        const list = visibleSpecs();
+        const hand = list.filter((s) => s.source === 'hand').length;
+        const gen = list.length - hand;
+        let tested = 0, pass = 0, warn = 0, fail = 0;
+        for (const s of list) {
+          const q = qaMap.get(s.levelId);
+          if (!q) continue;
+          tested++;
+          if (q.status === 'PASS') pass++;
+          else if (q.status === 'WARN') warn++;
+          else fail++;
+        }
+        $('#kpiTotal').textContent = list.length;
+        $('#kpiSplit').textContent = `${hand} / ${gen}`;
+        $('#kpiTested').textContent = `${tested}/${list.length}`;
+        $('#kpiPass').textContent = pass;
+        $('#kpiWarn').textContent = warn;
+        $('#kpiFail').textContent = fail;
+      }
+
+      function archOptions(selected) {
+        return Object.keys(LG.ARCHETYPES).map((k) =>
+          `<option value="${k}" ${k === selected ? 'selected' : ''}>${k}</option>`
+        ).join('');
+      }
+      function aiOptions(selected) {
+        return Object.keys(LG.AI_PRESETS).map((k) =>
+          `<option value="${k}" ${k === selected ? 'selected' : ''}>${k}</option>`
+        ).join('');
+      }
+      function modOptions(selected) {
+        return Object.keys(LG.MODIFIERS).map((k) =>
+          `<option value="${k}" ${k === selected ? 'selected' : ''}>${LG.MODIFIERS[k].label}</option>`
+        ).join('');
+      }
+
+      function renderTable() {
+        const tbody = $('#specTbody');
+        const list = visibleSpecs();
+        tbody.innerHTML = list.map((s) => {
+          const q = qaMap.get(s.levelId);
+          const simText = q ? `${q.newbie.winRate} / <b>${q.average.winRate}</b> / ${q.pro.winRate}%` : '<span class="muted">—</span>';
+          const gapText = q ? `${q.skillGap >= 0 ? '+' : ''}${q.skillGap}%` : '—';
+          const ctrText = q && q.bestCounterCard
+            ? `${q.bestCounterCard} <span class="${q.bestCounterDelta >= 5 ? 'd-pos' : 'd-neg'}">${q.bestCounterDelta >= 0 ? '+' : ''}${q.bestCounterDelta}%</span>`
+            : '<span class="muted">—</span>';
+          const timeText = q ? `${q.average.avgClearTime}s` : '—';
+          const st = q ? q.status : 'NONE';
+          return `
+            <tr data-id="${s.levelId}" class="${s.levelId === selectedId ? 'selected' : ''}">
+              <td class="mono"><b>${s.levelId}</b></td>
+              <td><span class="badge ${s.source === 'hand' ? 'b-hand' : 'b-gen'}">${s.source === 'hand' ? 'Tay' : 'Gen'}</span></td>
+              <td title="${s.description}">
+                <div style="font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+                <div class="muted" style="font-size:10px;">${s.roleTag}${s.unlockCardId ? ` · 🔓 ${s.unlockCardId}` : ''}</div>
+              </td>
+              <td><select class="ed" data-k="archetype">${archOptions(s.archetype)}</select></td>
+              <td>
+                <input class="ed num-sm" data-k="recLv" type="number" min="1" max="16" value="${s.recLv}">/
+                <input class="ed num-sm" data-k="enemyLv" type="number" min="1" max="16" value="${s.enemyLv}">
+              </td>
+              <td><input class="ed num-md" data-k="towerHpMult" type="number" min="0.5" max="2.5" step="0.05" value="${s.towerHpMult}"></td>
+              <td><select class="ed" data-k="aiPreset">${aiOptions(s.aiPreset)}</select></td>
+              <td><input class="ed num-md" data-k="energyRegenMult" type="number" min="0.3" max="1.5" step="0.02" value="${s.energyRegenMult}"></td>
+              <td><input class="ed num-md" data-k="waveIntensity" type="number" min="0.4" max="2.2" step="0.05" value="${s.waveIntensity}"></td>
+              <td><select class="ed" data-k="modifier">${modOptions(s.modifier)}</select></td>
+              <td><input class="ed num-md" data-k="seed" type="number" value="${s.seed}"></td>
+              <td class="mono">${s.targets.average}%</td>
+              <td class="mono">${simText}</td>
+              <td class="mono">${gapText}</td>
+              <td class="mono">${ctrText}</td>
+              <td class="mono">${timeText}</td>
+              <td><span class="badge b-${st}" title="${q ? q.reasons.join('\n') : ''}">${st === 'NONE' ? 'Chưa test' : st}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('tr').forEach((tr) => {
+          const id = tr.dataset.id;
+          tr.addEventListener('click', (e) => {
+            if (e.target.classList.contains('ed')) return;
+            selectedId = id;
+            tbody.querySelectorAll('tr').forEach((r) => r.classList.toggle('selected', r.dataset.id === id));
+            renderInspector();
+          });
+          tr.querySelectorAll('.ed').forEach((inp) => {
+            inp.addEventListener('change', () => {
+              const s = specs.find((x) => x.levelId === id);
+              if (!s) return;
+              const k = inp.dataset.k;
+              const val = inp.type === 'number' ? Number(inp.value) : inp.value;
+              s[k] = val;
+              if (k === 'archetype') {
+                const arch = LG.ARCHETYPES[val];
+                if (arch) s.counterCards = arch.counters.slice();
+              }
+              generatedMap.set(id, LG.generateLevelFromSpec(s));
+              qaMap.delete(id);
+              selectedId = id;
+              renderKPIs();
+              renderInspector();
+            });
+          });
+        });
+      }
+
+      function renderInspector() {
+        const box = $('#inspector');
+        const s = specs.find((x) => x.levelId === selectedId) || specs[0];
+        if (!s) return;
+        const lv = generatedMap.get(s.levelId) || LG.generateLevelFromSpec(s);
+        const q = qaMap.get(s.levelId);
+        const arch = LG.ARCHETYPES[s.archetype] || LG.ARCHETYPES.HYBRID;
+
+        const enemyIds = Array.from(new Set(lv.waves.map((w) => w.unitId).concat(lv.botAI.enabled ? lv.botAI.deck : [])));
+        const intelHtml = enemyIds.map((id) => {
+          const c = CARDS[id];
+          const isPri = arch.primary.includes(id);
+          return `<span class="chip" style="${isPri ? 'border-color:#f59e0b;color:#fde68a;' : ''}">${(c && c.emoji) || '🦠'} ${(c && c.name) || id}${isPri ? ' ★' : ''}</span>`;
+        }).join('');
+
+        const counterHtml = (s.counterCards || []).map((id) => {
+          const c = CARDS[id];
+          return `<span class="chip counter">${(c && c.emoji) || '🃏'} ${(c && c.name) || id}</span>`;
+        }).join('');
+
+        let deltaHtml = '<div class="muted" style="font-size:11px;">Bấm "Chạy Auto-QA" để xem WinRateDelta của từng thẻ.</div>';
+        if (q && Object.keys(q.average.cardDeltas).length) {
+          const sorted = Object.entries(q.average.cardDeltas).sort((a, b) => b[1] - a[1]);
+          deltaHtml = `<div class="delta-list">${sorted.map(([cid, d]) => {
+            const isCtr = (s.counterCards || []).includes(cid);
+            return `<div class="delta-row" style="${isCtr ? 'border:1px solid #22c55e55;' : ''}">
+              <span>${(CARDS[cid] && CARDS[cid].emoji) || ''} ${cid}</span>
+              <span class="mono ${d >= 0 ? 'd-pos' : 'd-neg'}">${d >= 0 ? '+' : ''}${d}%</span>
+            </div>`;
+          }).join('')}</div>`;
+        }
+
+        const qaBox = q ? `
+          <div style="margin-top:8px;padding:8px;background:#121826;border-radius:6px;border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b>Kết quả QA (${q.average.runs} trận/tier)</b>
+              <span class="badge b-${q.status}">${q.status}</span>
+            </div>
+            <div class="mono" style="margin-top:5px;font-size:11px;">
+              Newbie: ${q.newbie.winRate}% · Avg: <b>${q.average.winRate}%</b> (mục tiêu ${q.targetAvg}%) · Pro: ${q.pro.winRate}%<br>
+              SkillGap: ${q.skillGap}% · ClearTime: ${q.average.avgClearTime}s · CombatX: ${q.average.avgCombatX}
+            </div>
+            ${q.reasons.length ? `<div style="margin-top:5px;color:#fbbf24;font-size:11px;">• ${q.reasons.join('<br>• ')}</div>` : ''}
+          </div>
+        ` : '';
+
+        box.innerHTML = `
+          <h2>[${s.levelId}] ${s.name}</h2>
+          <div class="muted" style="font-size:11px;">${s.description}</div>
+          ${s.profilingNote ? `<div style="margin-top:6px;padding:6px 8px;background:#1e293b;border-left:3px solid #38bdf8;font-size:11px;">🎯 ${s.profilingNote}</div>` : ''}
+          ${qaBox}
+
+          <div class="ins-actions">
+            <button id="btnOneQA" class="primary">🧪 Test màn này</button>
+            <button id="btnOneTune" class="accent">⚙️ Tune màn này</button>
+            <button id="btnOnePlay">▶ Playtest</button>
+            <button id="btnOneEdit">🛠 Mở Editor</button>
+            <button id="btnOneCopy">📋 Copy JSON</button>
+          </div>
+
+          <h3>Enemy Intel (★ = Primary Threat)</h3>
+          <div class="intel-chips">${intelHtml}</div>
+
+          <h3>PvZ Counter khuyên dùng</h3>
+          <div class="intel-chips">${counterHtml || '<span class="muted">Deck Tutorial cố định</span>'}</div>
+
+          <h3>Card WinRateDelta (Average)</h3>
+          ${deltaHtml}
+
+          <h3>JSON chuẩn Unity (LevelData.cs · ${lv.waves.length} waves)</h3>
+          <pre class="json-box">${JSON.stringify(lv, null, 2)}</pre>
+        `;
+
+        $('#btnOneQA').onclick = () => {
+          const runs = Number($('#selRuns').value) || 100;
+          const res = LG.evaluateLevelQA(lv, s, runs);
+          qaMap.set(s.levelId, res);
+          renderKPIs();
+          renderTable();
+          renderInspector();
+          toast(`${s.levelId}: ${res.status} (Avg ${res.average.winRate}%)`);
+        };
+        $('#btnOneTune').onclick = () => {
+          const runs = Number($('#selRuns').value) || 100;
+          const out = LG.autoTuneSpec(s, { maxIters: 6, tuneRuns: Math.max(50, Math.round(runs * 0.6)), finalRuns: runs });
+          generatedMap.set(s.levelId, out.level);
+          qaMap.set(s.levelId, out.qa);
+          renderKPIs();
+          renderTable();
+          renderInspector();
+          toast(`Đã tune ${s.levelId} -> Avg ${out.qa.average.winRate}% (${out.qa.status})`);
+        };
+        $('#btnOnePlay').onclick = () => {
+          LG.pushToEditorLocalStorage([lv]);
+          localStorage.setItem(PLAYTEST_STORAGE_KEY, JSON.stringify(lv));
+          window.location.href = 'index.html?playtest=1';
+        };
+        $('#btnOneEdit').onclick = () => {
+          LG.pushToEditorLocalStorage([lv]);
+          window.location.href = `level-editor.html?level=${encodeURIComponent(s.levelId)}`;
+        };
+        $('#btnOneCopy').onclick = () => {
+          navigator.clipboard?.writeText(JSON.stringify(lv, null, 2));
+          toast(`Đã copy JSON của ${s.levelId}!`);
+        };
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderKPIs();
+        renderTable();
+        renderInspector();
+      }
+
+      async function runAsyncLoop(list, workerFn, label) {
+        if (busy) return;
+        busy = true;
+        $('#btnRunQA').disabled = true;
+        $('#btnAutoTune').disabled = true;
+        const wrap = $('#progressWrap');
+        wrap.classList.add('show');
+
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i];
+          const pct = Math.round(((i + 1) / list.length) * 100);
+          $('#progressText').textContent = `${label}: [${s.levelId}] ${s.name} (${i + 1}/${list.length})`;
+          $('#progressPct').textContent = pct + '%';
+          $('#progressFill').style.width = pct + '%';
+          await new Promise((r) => setTimeout(r, 12));
+          workerFn(s);
+          renderKPIs();
+        }
+
+        renderTable();
+        renderInspector();
+        busy = false;
+        $('#btnRunQA').disabled = false;
+        $('#btnAutoTune').disabled = false;
+        setTimeout(() => wrap.classList.remove('show'), 900);
+      }
+
+      // ---------- TOOLBAR ACTIONS ----------
+      $('#btnReseed').onclick = () => {
+        const list = visibleSpecs().filter((s) => s.source === 'gen');
+        for (const s of list) {
+          s.seed = Math.floor(Math.random() * 900000) + 10000;
+          generatedMap.set(s.levelId, LG.generateLevelFromSpec(s));
+          qaMap.delete(s.levelId);
+        }
+        renderAll();
+        toast(`Đã đổi seed ngẫu nhiên có kiểm soát cho ${list.length} màn Gen!`);
+      };
+
+      $('#btnRunQA').onclick = async () => {
+        const list = visibleSpecs();
+        const runs = Number($('#selRuns').value) || 100;
+        await runAsyncLoop(list, (s) => {
+          const lv = generatedMap.get(s.levelId) || LG.generateLevelFromSpec(s);
+          qaMap.set(s.levelId, LG.evaluateLevelQA(lv, s, runs));
+        }, 'Đang chạy Auto-QA');
+        toast(`Hoàn tất Auto-QA cho ${list.length} màn (${runs} trận/tier)!`);
+      };
+
+      $('#btnAutoTune').onclick = async () => {
+        const list = visibleSpecs().filter((s) => {
+          const q = qaMap.get(s.levelId);
+          return !q || q.status === 'FAIL';
+        });
+        if (!list.length) return toast('Không có màn FAIL nào cần tune!');
+        const runs = Number($('#selRuns').value) || 100;
+        await runAsyncLoop(list, (s) => {
+          const out = LG.autoTuneSpec(s, { maxIters: 6, tuneRuns: Math.max(50, Math.round(runs * 0.6)), finalRuns: runs });
+          generatedMap.set(s.levelId, out.level);
+          qaMap.set(s.levelId, out.qa);
+        }, 'Đang Auto-Tune');
+        toast(`Đã Auto-Tune xong ${list.length} màn!`);
+      };
+
+      $('#btnPushEditor').onclick = () => {
+        const list = visibleSpecs().map((s) => generatedMap.get(s.levelId) || LG.generateLevelFromSpec(s));
+        const total = LG.pushToEditorLocalStorage(list);
+        toast(`Đã nạp ${list.length} màn vào Level Editor (tổng ${total} màn custom)!`);
+      };
+
+      $('#btnExportJson').onclick = () => {
+        const list = visibleSpecs().map((s) => generatedMap.get(s.levelId) || LG.generateLevelFromSpec(s));
+        const tag = activeChapter === 0 ? `${list.length}_Levels` : `Chapter_${activeChapter}`;
+        LG.exportUnityPackJson(list, `FoodClash_${tag}_UnityPack.json`);
+        toast(`Đã xuất ${list.length} màn chuẩn Unity JSON!`);
+      };
+
+      $('#btnExportCsv').onclick = () => {
+        const list = visibleSpecs().map((s) => qaMap.get(s.levelId)).filter(Boolean);
+        if (!list.length) return toast('Hãy bấm "Chạy Auto-QA" trước khi xuất CSV!');
+        LG.exportQAReportCsv(list);
+        toast(`Đã xuất báo cáo QA CSV cho ${list.length} màn!`);
+      };
+
+      // ---------- START ----------
+      rebuildAllLevels();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
