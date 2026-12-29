@@ -21,6 +21,7 @@ public static class MapConfig
     public const float NeutralZoneDoc  = 600f;
 
     public const float CellSizeDoc     = 100f;
+    public const float GroundY         = -0.85f;
 
     public static float MainHouseX     => ToUnity(MainHouseDocX);
     public static float StepTowerX     => ToUnity(StepTowerDocX);

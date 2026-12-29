@@ -66,27 +66,59 @@ public class UnitManager : MonoBehaviour
         return team == TeamSide.Left ? leftUnits : rightUnits;
     }
 
+    bool CanTargetUnit(Unit self, Unit other)
+    {
+        if (self.stats == null || other.stats == null) return true;
+        bool otherFlying = other.stats.unitType == UnitType.Flying;
+        if (otherFlying)
+            return self.stats.attackTarget == AttackTarget.Air || self.stats.attackTarget == AttackTarget.Both;
+        return self.stats.attackTarget == AttackTarget.Ground || self.stats.attackTarget == AttackTarget.Both;
+    }
+
+    public void DealAreaDamage(TeamSide attackerTeam, float centerX, float radius, float unitDamage, float towerDamage)
+    {
+        List<Unit> enemies = new List<Unit>(attackerTeam == TeamSide.Left ? rightUnits : leftUnits);
+        foreach (Unit e in enemies)
+        {
+            if (e == null || !e.IsAlive) continue;
+            if (Mathf.Abs(e.transform.position.x - centerX) <= radius + e.Radius)
+                e.TakeDamage(unitDamage);
+        }
+
+        List<Tower> towers = new List<Tower>(attackerTeam == TeamSide.Left ? rightTowers : leftTowers);
+        foreach (Tower t in towers)
+        {
+            if (t == null || !t.IsAlive) continue;
+            if (Mathf.Abs(t.transform.position.x - centerX) <= radius + t.Radius)
+                t.TakeDamage(towerDamage);
+        }
+    }
+
     public IDamageable FindNearestTarget(Unit self)
     {
         bool isLeft = self.team == TeamSide.Left;
+        bool buildingsOnly = self.stats != null && self.stats.unitType == UnitType.Siege;
         List<Unit> enemies = isLeft ? rightUnits : leftUnits;
         List<Tower> enemyTowers = isLeft ? rightTowers : leftTowers;
 
         Unit nearestEnemy = null;
         float minUnitDist = float.MaxValue;
 
-        foreach (Unit e in enemies)
+        if (!buildingsOnly)
         {
-            if (e == null || !e.IsAlive) continue;
-            bool inFront = isLeft ? (e.transform.position.x >= self.transform.position.x - 0.2f)
-                                  : (e.transform.position.x <= self.transform.position.x + 0.2f);
-            if (!inFront) continue;
-
-            float d = Mathf.Abs(self.transform.position.x - e.transform.position.x);
-            if (d < minUnitDist)
+            foreach (Unit e in enemies)
             {
-                minUnitDist = d;
-                nearestEnemy = e;
+                if (e == null || !e.IsAlive || !CanTargetUnit(self, e)) continue;
+                bool inFront = isLeft ? (e.transform.position.x >= self.transform.position.x - 0.2f)
+                                      : (e.transform.position.x <= self.transform.position.x + 0.2f);
+                if (!inFront) continue;
+
+                float d = Mathf.Abs(self.transform.position.x - e.transform.position.x);
+                if (d < minUnitDist)
+                {
+                    minUnitDist = d;
+                    nearestEnemy = e;
+                }
             }
         }
 

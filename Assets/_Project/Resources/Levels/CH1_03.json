@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "levelId": "CH1_03",
+  "chapter": 1,
+  "stage": 3,
+  "name": "Gã Mốc Khổng Lồ",
+  "description": "Giới thiệu Tanker chỉ đập công trình (Mốc Khổng Lồ) đi kèm Nấm Phun Bào Tử. Dùng Avocador hoặc Sir Tom để khắc chế!",
+  "recommendedPlayerLevel": 11,
+  "matchDuration": 120,
+  "suddenDeathDuration": 60,
+  "doubleEnergyAt": 60,
+  "towers": {
+    "enemyLevel": 11,
+    "stepTowerHpMult": 1,
+    "mainTowerHpMult": 1,
+    "mainStartAwake": false
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "triggerType": "Time",
+      "triggerValue": 6,
+      "unitId": "brute",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 30,
+      "repeatCount": 2,
+      "note": "Mốc Khổng Lồ dẫn đầu"
+    },
+    {
+      "id": "w2",
+      "triggerType": "Time",
+      "triggerValue": 10,
+      "unitId": "spitter",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 30,
+      "repeatCount": 2,
+      "note": "Nấm Phun đi sau Mốc Khổng Lồ"
+    },
+    {
+      "id": "w3",
+      "triggerType": "Time",
+      "triggerValue": 22,
+      "unitId": "spores",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 20,
+      "repeatCount": 2,
+      "note": "Bào tử quấy rối giữa đợt"
+    },
+    {
+      "id": "w4",
+      "triggerType": "Time",
+      "triggerValue": 64,
+      "unitId": "brute",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 22,
+      "repeatCount": 3,
+      "note": "Đợt Mốc Khổng Lồ x2 năng lượng"
+    },
+    {
+      "id": "w5",
+      "triggerType": "Time",
+      "triggerValue": 68,
+      "unitId": "flies",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 22,
+      "repeatCount": 2,
+      "note": "Ruồi Giấm bảo vệ Tanker"
+    },
+    {
+      "id": "w6",
+      "triggerType": "Time",
+      "triggerValue": 82,
+      "unitId": "cloud",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 24,
+      "repeatCount": 2,
+      "note": "Mây Bào Tử dọn bầy người chơi"
+    },
+    {
+      "id": "w7",
+      "triggerType": "OnStepTowerDestroyed",
+      "triggerValue": 0,
+      "unitId": "brute",
+      "unitLevel": 12,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 0,
+      "repeatCount": 1,
+      "note": "Mất trụ: tung Mốc Khổng Lồ Lv12"
+    }
+  ],
+  "botAI": {
+    "enabled": false,
+    "deck": [
+      "spores",
+      "slime",
+      "spitter",
+      "flies",
+      "brute",
+      "cloud"
+    ],
+    "cardLevel": 11,
+    "energyRegenMult": 0.75,
+    "thinkInterval": 1.2,
+    "pushThreshold": 9,
+    "clusterSpellMin": 3
+  },
+  "rewards": {
+    "gold": 250,
+    "firstClearGems": 20,
+    "unlockCardId": "lemonade"
+  }
+}

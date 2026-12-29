@@ -22,6 +22,7 @@ public class BattleTimer : MonoBehaviour
 
     public float matchDuration = 120f;
     public float suddenDeathDuration = 60f;
+    public float doubleEnergyAt = 60f;
 
     float remainingTime;
     bool isSuddenDeath;
@@ -46,6 +47,17 @@ public class BattleTimer : MonoBehaviour
         remainingTime = matchDuration;
     }
 
+    public void Configure(float duration, float suddenDuration, float doubleAt)
+    {
+        if (duration > 0f)
+            matchDuration = duration;
+        if (suddenDuration > 0f)
+            suddenDeathDuration = suddenDuration;
+        if (doubleAt >= 0f)
+            doubleEnergyAt = doubleAt;
+        remainingTime = matchDuration;
+    }
+
     void OnEnable()
     {
         GameEvents.OnTowerDestroyed += HandleTowerDestroyed;
@@ -62,7 +74,7 @@ public class BattleTimer : MonoBehaviour
 
         remainingTime -= Time.deltaTime;
 
-        if (remainingTime <= 60f || isSuddenDeath)
+        if (remainingTime <= doubleEnergyAt || isSuddenDeath)
         {
             if (EnergySystem.Instance != null)
                 EnergySystem.Instance.isDoubleRate = true;

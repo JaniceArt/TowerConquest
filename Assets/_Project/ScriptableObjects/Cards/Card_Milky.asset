@@ -21,5 +21,16 @@ MonoBehaviour:
   attackRangeDoc: 6.0
   attackCooldown: 1.0
   manaCost: 4
+  spawnCount: 1
+  deathDamage: 0
+  deathRadius: 0
+  splashRadius: 0
+  projectileSprite: {fileID: 2822534150037245158, guid: 1075d10bfb735c94d9bf5a94c41b9bb2, type: 3}
+  projectileSpeed: 14
+  projectileArcHeight: 0.25
+  projectileSpawnOffset: {x: 0.35, y: 1.35}
+  hitVfxController: {fileID: 9100000, guid: b0ba0002000000000000000000000002, type: 2}
   placeholderColor: {r: 0.85, g: 0.95, b: 1, a: 1}
   placeholderSize: {x: 0.9, y: 1.1}
+  animatorController: {fileID: 9100000, guid: f72f7dcac2f70fbcfda680fc7d7e4a24, type: 2}
+  cardIcon: {fileID: -1227990643458165409, guid: 911b83149d3eb1242b7e33a0d40f855d, type: 3}

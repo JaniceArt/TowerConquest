@@ -138,7 +138,7 @@ public class BattleHUD : MonoBehaviour
         {
             if (bt.IsSuddenDeath)
                 phaseText.text = "SUDDEN DEATH x2";
-            else if (t <= 60f)
+            else if (t <= bt.doubleEnergyAt)
                 phaseText.text = "2X ENERGY";
             else
                 phaseText.text = "ENERGY x1";
@@ -205,6 +205,15 @@ public class BattleHUD : MonoBehaviour
                 nextCardIcon.sprite = next.cardIcon;
                 nextCardIcon.color = next.cardIcon != null ? Color.white : next.placeholderColor;
             }
+        }
+        else
+        {
+            if (nextCardNameText != null)
+                nextCardNameText.text = "-";
+            if (nextCardCostText != null)
+                nextCardCostText.text = "";
+            if (nextCardIcon != null)
+                nextCardIcon.color = new Color(1f, 1f, 1f, 0.2f);
         }
     }
 

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "levelId": "CH2_01",
+  "chapter": 2,
+  "stage": 1,
+  "name": "Tủ Bánh Mì Quá Hạn",
+  "description": "Kết hợp Wave kịch bản + Bot AI phản ứng năng lượng (0.7x). Bot biết tự tung Mây Bào Tử và thả quân khắc chế.",
+  "recommendedPlayerLevel": 11,
+  "matchDuration": 120,
+  "suddenDeathDuration": 60,
+  "doubleEnergyAt": 60,
+  "towers": {
+    "enemyLevel": 11,
+    "stepTowerHpMult": 1.05,
+    "mainTowerHpMult": 1.05,
+    "mainStartAwake": false
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "triggerType": "Time",
+      "triggerValue": 12,
+      "unitId": "spores",
+      "unitLevel": 11,
+      "count": 2,
+      "spawnInterval": 1.5,
+      "repeatEvery": 32,
+      "repeatCount": 2,
+      "note": "Đợt bào tử tăng viện định kỳ"
+    },
+    {
+      "id": "w2",
+      "triggerType": "Time",
+      "triggerValue": 65,
+      "unitId": "brute",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 30,
+      "repeatCount": 2,
+      "note": "Mốc Khổng Lồ ở phút x2"
+    },
+    {
+      "id": "w3",
+      "triggerType": "StepTowerHpBelow",
+      "triggerValue": 50,
+      "unitId": "slime",
+      "unitLevel": 11,
+      "count": 1,
+      "spawnInterval": 1,
+      "repeatEvery": 0,
+      "repeatCount": 1,
+      "note": "Nhớt Mốc ra cứu trụ"
+    },
+    {
+      "id": "w4",
+      "triggerType": "OnStepTowerDestroyed",
+      "triggerValue": 0,
+      "unitId": "flies",
+      "unitLevel": 11,
+      "count": 2,
+      "spawnInterval": 1.5,
+      "repeatEvery": 0,
+      "repeatCount": 1,
+      "note": "Bầy Ruồi Giấm phản công khi vỡ trụ"
+    }
+  ],
+  "botAI": {
+    "enabled": true,
+    "deck": [
+      "spores",
+      "brute",
+      "spitter",
+      "flies",
+      "slime",
+      "cloud"
+    ],
+    "cardLevel": 11,
+    "energyRegenMult": 0.7,
+    "thinkInterval": 1,
+    "pushThreshold": 8,
+    "clusterSpellMin": 3
+  },
+  "rewards": {
+    "gold": 320,
+    "firstClearGems": 25,
+    "unlockCardId": "vinegar"
+  }
+}
